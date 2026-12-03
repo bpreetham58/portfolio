@@ -1,7 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500;1,600&display=swap");
 /* ===== NOTHING OS THEME =====
-   Black / white / one red accent, dot-matrix display type,
-   particle-cloud background (ParticleBackground.jsx), hard 1px outlines. */
+   Black / white / one red accent, particle-cloud background (ParticleBackground.jsx),
+   dotted portrait hero (PortraitParticles.jsx), hard 1px outlines. */
 
 :root {
   --bg: #141414;
@@ -13,6 +13,7 @@
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --dot: var(--sans);
   --mono: var(--sans);
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -87,27 +88,63 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
   cursor: pointer;
 }
 
-/* ===== HERO ===== */
-.hero { min-height: 90vh; display: flex; align-items: center; }
-.hero-content { max-width: 760px; }
-
-.hero h1 {
-  font-family: var(--dot);
-  font-weight: 800;
-  font-size: clamp(2.6rem, 8vw, 5.5rem);
-  line-height: 1.05;
-  letter-spacing: 1px;
+/* ===== HERO (portrait): picture -> name -> intro text + buttons ===== */
+.hero {
+  position: relative;
+  display: flex; flex-direction: column;
+  max-width: none;
+  padding: 0 0 80px;
+  overflow: hidden;
+  background: var(--bg); /* hides the red particle background behind the home screen */
+  --p: 0;
 }
-.gradient-text { color: var(--red); }
-
-.hero p {
-  margin-top: 24px;
-  max-width: 520px;
-  color: var(--muted);
-  font-size: 1.05rem;
+.portrait {
+  position: relative; flex: none; order: 0;
+  height: max(420px, calc(100vh - 66px - 6vw));
+  transform: translateY(calc(var(--p) * 60px));
+  opacity: calc(1 - var(--p) * 1.1);
+  will-change: transform, opacity;
 }
+.portrait-box { position: absolute; inset: 0; }
+.portrait canvas { width: 100%; height: 100%; display: block; pointer-events: none; }
+
+.hero-meta {
+  position: absolute; top: 28px; z-index: 3;
+  font-family: var(--mono); font-size: .72rem; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted);
+  animation: fadeIn 1.2s .8s both;
+}
+.hero-meta-l { left: 24px; }
+.hero-meta-r { right: 24px; display: flex; align-items: center; gap: 8px; }
+.hero-meta-r i {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red); animation: pulse 1.8s infinite;
+}
+
+.hero-name {
+  position: relative; z-index: 3; order: 1; /* name comes right after the picture */
+  margin-top: -.62em; /* overlaps the bottom of the portrait */
+  text-align: center; white-space: nowrap;
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic; font-weight: 500;
+  font-size: clamp(3.4rem, 14vw, 11.5rem);
+  line-height: .95; letter-spacing: -2px;
+  animation: nameIn 1.4s .3s var(--ease) both;
+}
+.hero-name em { font-style: italic; }
+.hero-name .dot { color: var(--red); }
+
+.hero-left {
+  position: relative; z-index: 3; order: 2; /* intro text comes after the name */
+  max-width: 560px; margin: 40px auto 0; padding: 0 24px;
+  text-align: center;
+  animation: fadeUp 1s .9s var(--ease) both;
+}
+.hero-left p { margin: 0 auto 24px; font-size: 1.05rem; color: var(--muted); }
+.hero-left .hero-buttons { margin-top: 0; justify-content: center; }
 
 .hero-buttons { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
+.hero-left .hero-buttons { margin-top: 0; }
 .primary-btn, .secondary-btn {
   font-family: var(--mono);
   font-size: .85rem;
@@ -120,6 +157,11 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
 .primary-btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
 .secondary-btn { background: transparent; color: var(--text); }
 .secondary-btn:hover { border-color: var(--red); color: var(--red); }
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } }
+@keyframes nameIn { from { opacity: 0; transform: translateY(80px); letter-spacing: 12px; } }
+@keyframes pulse { 50% { opacity: .25; } }
 
 /* ===== CARDS ===== */
 .glass-card {
@@ -140,17 +182,8 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
 }
-.skill-card h3 {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 20px; font-size: .9rem; color: var(--muted);
-}
-.skill-card h3::before {
-  content: ""; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--text);
-}
+.skill-card { padding: 0; }
 .skill-card.ai-card { border-color: var(--red); }
-.skill-card.ai-card h3 { color: var(--red); }
-.skill-card.ai-card h3::before { background: var(--red); }
 
 .skill-tags, .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag {
@@ -166,7 +199,7 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
 .skill-icon { display: inline-flex; font-size: 1rem; }
 .ai-card .skill-icon { color: var(--red); }
 
-/* ===== PROJECTS (2x2 grid) ===== */
+/* ===== PROJECTS ===== */
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -199,6 +232,11 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
   border: 1px solid var(--text); cursor: pointer; transition: .2s;
 }
 .project-card:hover .view-btn { background: var(--red); border-color: var(--red); }
+
+/* odd project card (3 projects) spans full width on desktop */
+@media (min-width: 761px) {
+  .project-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 /* ===== EDUCATION ===== */
 .edu-card {
@@ -235,11 +273,14 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
   font-family: var(--mono); font-size: .68rem; color: var(--muted); letter-spacing: 1px;
 }
 
+/* CGPA ring fills up */
+@property --deg { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .edu-cgpa {
   position: relative;
   width: 112px; height: 112px; border-radius: 50%;
   display: grid; place-content: center; text-align: center;
   background: conic-gradient(var(--red) var(--deg), var(--line) 0);
+  transition: --deg 1.8s var(--ease) .3s;
 }
 .edu-cgpa::before {
   content: ""; position: absolute; inset: 6px;
@@ -265,6 +306,93 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
   border: 1px solid var(--line); transition: .2s;
 }
 .contact-buttons a:hover { background: var(--red); border-color: var(--red); }
+
+/* ===== SCROLL ANIMATIONS ===== */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+  background: var(--red); transform-origin: left; transform: scaleX(0);
+}
+
+.reveal {
+  opacity: 0; transform: translateY(44px) scale(.97);
+  transition:
+    opacity .9s var(--ease) var(--d, 0ms),
+    transform .9s var(--ease) var(--d, 0ms),
+    border-color .2s;
+}
+.reveal.in { opacity: 1; transform: none; }
+
+/* section title: red dot pops in */
+.section-title::before { transform: scale(0); }
+.section-title.in::before {
+  transform: scale(1);
+  transition: transform .7s cubic-bezier(.34, 1.56, .64, 1) .35s;
+}
+
+/* ===== SKILLS: snow + click-to-drop cards ===== */
+.skills-section { position: relative; }
+.skills-section > *:not(.snow) { position: relative; z-index: 1; }
+.snow {
+  position: absolute !important; top: 0; left: 50%;
+  width: 100vw; height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none; z-index: 0 !important;
+}
+.skills-section .section-title { margin-bottom: 12px; }
+.skills-hint {
+  font-family: var(--mono); font-size: .8rem; color: var(--muted);
+  margin-bottom: 28px;
+}
+.skills-grid { align-items: start; }
+
+.skill-head {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 24px 28px; background: none; border: 0; cursor: pointer;
+  font-family: var(--mono); font-size: .9rem; font-weight: 700;
+  color: var(--muted); text-align: left; border-radius: 24px;
+  transition: color .2s;
+}
+.skill-head:hover, .skill-card.open .skill-head { color: var(--text); }
+.skill-title { flex: 1; display: flex; align-items: center; gap: 10px; }
+.skill-title::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text);
+}
+.skill-count {
+  font-size: .7rem; font-weight: 500; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px;
+}
+.skill-plus { position: relative; width: 14px; height: 14px; transition: transform .45s var(--ease); }
+.skill-plus::before, .skill-plus::after {
+  content: ""; position: absolute; background: currentColor; border-radius: 2px;
+}
+.skill-plus::before { left: 0; right: 0; top: 6px; height: 2px; }
+.skill-plus::after { top: 0; bottom: 0; left: 6px; width: 2px; }
+.skill-card.open .skill-plus { transform: rotate(45deg); }
+.ai-card .skill-head, .ai-card .skill-head:hover { color: var(--red); }
+.ai-card .skill-title::before { background: var(--red); }
+
+.skill-body {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .55s var(--ease);
+}
+.skill-card.open .skill-body { grid-template-rows: 1fr; }
+.skill-body-inner { overflow: hidden; min-height: 0; }
+.skill-tags { padding: 4px 28px 28px; }
+
+.skill-card .tag { opacity: 0; }
+.skill-card.open .tag {
+  animation: drop .95s both;
+  animation-delay: calc(var(--i) * 90ms + 120ms);
+}
+@keyframes drop {
+  0%   { opacity: 0; transform: translateY(-170px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  10%  { opacity: 1; }
+  55%  { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  72%  { transform: translateY(-14px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  86%  { transform: translateY(0); animation-timing-function: cubic-bezier(0, .55, .45, 1); }
+  93%  { transform: translateY(-4px); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  100% { opacity: 1; transform: none; }
+}
 
 /* ===== MODAL ===== */
 .project-modal {
@@ -318,10 +446,24 @@ section { max-width: 1100px; margin: 0 auto; padding: 96px 24px; }
   .nav-links.active { display: flex; }
   .edu-card { grid-template-columns: 1fr; justify-items: start; gap: 24px; }
   .projects-grid { grid-template-columns: 1fr; }
+
+  /* hero on phones */
+  .hero { padding-bottom: 56px; }
+  .portrait { height: min(118vw, 68vh); }
+  .hero-meta { top: 18px; }
+  .hero-meta-l { left: 20px; }
+  .hero-meta-r { display: none; }
+  .hero-name { font-size: clamp(3rem, 17vw, 5.2rem); }
+  .hero-left { margin-top: 28px; padding: 0 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
   .edu-icon::before { animation: none; }
+  .reveal { opacity: 1; transform: none; }
+  .skill-card .tag { opacity: 1; animation: none !important; }
+  .skill-body { transition: none; }
+  .section-title::before { transform: none; }
+  .hero-name, .hero-left, .hero-meta { animation: none; }
 }

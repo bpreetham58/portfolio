@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import ParticleBackground from "./ParticleBackground";
+import PortraitParticles from "./PortraitParticles";
+import me from "./assets/me.png"; // change to .jpeg if that's what you saved
 
 import {
   FaJava,
@@ -82,21 +84,6 @@ const projects = [
       "Scalable and interpretable market insights.",
     ],
   },
-  {
-    id: 4,
-    name: "GestureMorse",
-    image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1200",
-    short: "A real-time webcam-based Morse code communication system using hand gestures.",
-    tech: ["Python", "OpenCV", "MediaPipe", "NumPy", "Scikit-learn", "Streamlit"],
-    details: [
-      "Recognizes dynamic hand gestures through a webcam and maps them to Morse code signals.",
-      "Uses computer vision and temporal gesture analysis to identify dots, dashes, and pauses.",
-      "Decodes Morse sequences into readable text in real time.",
-      "Designed as a touchless, low-cost communication interface using only a standard camera.",
-      "Supports adaptive recognition to handle variation in user gesture speed and style.",
-      "Can be extended with text correction and accessibility-focused features.",
-    ],
-  },
 ];
 
 const skills = [
@@ -159,9 +146,154 @@ const skills = [
   },
 ];
 
+/* ---------- scroll helpers ---------- */
+
+function useInView(threshold = 0.15) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [threshold]);
+  return [ref, seen];
+}
+
+function Reveal({ as: Tag = "div", delay = 0, className = "", children, ...rest }) {
+  const [ref, seen] = useInView();
+  return (
+    <Tag
+      ref={ref}
+      className={`reveal ${seen ? "in" : ""} ${className}`}
+      style={{ "--d": `${delay}ms` }}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+function ScrollProgress() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const f = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      ref.current.style.transform = `scaleX(${h > 0 ? window.scrollY / h : 0})`;
+    };
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
+  return <div className="scroll-progress" ref={ref} />;
+}
+
+function Snow() {
+  const cv = useRef(null);
+  useEffect(() => {
+    const canvas = cv.current;
+    const section = canvas.parentElement;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, dpr = 1, raf = 0, visible = false, alpha = 0, flakes = [];
+
+    const spawn = () => ({
+      x: Math.random() * W,
+      y: -Math.random() * H * 1.1, // start above the section so the snow visibly begins
+      r: (0.6 + Math.random() * 1.7) * dpr,
+      vy: (0.45 + Math.random() * 1.0) * dpr,
+      ph: Math.random() * 6.28,
+      sw: (0.15 + Math.random() * 0.5) * dpr,
+      a: 0.35 + Math.random() * 0.55,
+    });
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = canvas.clientWidth, ch = canvas.clientHeight;
+      W = canvas.width = Math.round(cw * dpr);
+      H = canvas.height = Math.round(ch * dpr);
+      const count = Math.min(170, Math.max(60, Math.round(cw / 9)));
+      flakes = Array.from({ length: count }, spawn);
+    };
+
+    const loop = () => {
+      alpha += ((visible ? 1 : 0) - alpha) * 0.04;
+      ctx.clearRect(0, 0, W, H);
+      if (!visible && alpha < 0.01) { raf = 0; return; }
+      for (const f of flakes) {
+        f.ph += 0.012;
+        f.x += Math.sin(f.ph) * f.sw;
+        f.y += f.vy;
+        if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+        ctx.fillStyle = `rgba(255,255,255,${f.a * alpha})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(loop);
+    };
+
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(loop);
+    });
+    const ro = new ResizeObserver(resize);
+    resize();
+    io.observe(section);
+    ro.observe(section);
+    return () => { io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  return <canvas className="snow" ref={cv} aria-hidden="true" />;
+}
+
+function SkillCard({ skill, delay }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Reveal
+      delay={delay}
+      className={`glass-card skill-card ${skill.ai ? "ai-card" : ""} ${open ? "open" : ""}`}
+    >
+      <button
+        className="skill-head"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="skill-title">{skill.title}</span>
+        <span className="skill-count">{skill.items.length}</span>
+        <span className="skill-plus" aria-hidden="true" />
+      </button>
+
+      <div className="skill-body">
+        <div className="skill-body-inner">
+          <div className="skill-tags">
+            {skill.items.map((item, j) => (
+              <span key={item.name} className="tag skill-tag" style={{ "--i": j }}>
+                <span className="skill-icon">{item.icon}</span>
+                {item.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+/* ---------- app ---------- */
+
 function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [ringRef, ringIn] = useInView(0.4);
 
   useEffect(() => {
     const handleEsc = (e) => {
@@ -175,6 +307,7 @@ function App() {
     <div className="app">
       {/* Animated particle background */}
       <ParticleBackground />
+      <ScrollProgress />
 
       {/* NAVBAR */}
       <nav className="navbar">
@@ -201,58 +334,49 @@ function App() {
 
       {/* HERO */}
       <section id="home" className="hero">
-        <div className="hero-content">
-          <h1>
-            Building
-            <br />
-            <span className="gradient-text">AI-Powered Digital Experiences</span>
-          </h1>
+        <PortraitParticles src={me} />
 
+        <div className="hero-meta hero-meta-l">Full Stack Developer</div>
+        <div className="hero-meta hero-meta-r"><i /> Open to work</div>
+
+        <div className="hero-left">
           <p>
-            Full Stack Developer passionate about building scalable web
-            applications, AI-powered platforms and modern user experiences.
+            Building scalable web apps, AI-powered platforms and modern user
+            experiences.
           </p>
-
           <div className="hero-buttons">
             <a href="#projects" className="primary-btn">View Projects</a>
             <a href="#contact" className="secondary-btn">Hire Me</a>
           </div>
         </div>
+
+        <h1 className="hero-name">
+          Preetham <em>B</em><span className="dot">.</span>
+        </h1>
       </section>
 
       {/* SKILLS */}
-      <section id="skills">
-        <h2 className="section-title">Skills &amp; Technologies</h2>
+      <section id="skills" className="skills-section">
+        <Snow />
+        <Reveal as="h2" className="section-title">Skills &amp; Technologies</Reveal>
+        <p className="skills-hint">Tap a card to drop its skills.</p>
 
         <div className="skills-grid">
-          {skills.map((skill) => (
-            <div
-              key={skill.title}
-              className={`glass-card skill-card ${skill.ai ? "ai-card" : ""}`}
-            >
-              <h3>{skill.title}</h3>
-
-              <div className="skill-tags">
-                {skill.items.map((item) => (
-                  <span key={item.name} className="tag skill-tag">
-                    <span className="skill-icon">{item.icon}</span>
-                    {item.name}
-                  </span>
-                ))}
-              </div>
-            </div>
+          {skills.map((skill, i) => (
+            <SkillCard key={skill.title} skill={skill} delay={(i % 3) * 120} />
           ))}
         </div>
       </section>
 
       {/* PROJECTS */}
       <section id="projects">
-        <h2 className="section-title">Featured Projects</h2>
+        <Reveal as="h2" className="section-title">Featured Projects</Reveal>
 
         <div className="projects-grid">
-          {projects.map((project) => (
-            <div
+          {projects.map((project, i) => (
+            <Reveal
               key={project.id}
+              delay={(i % 2) * 150}
               className="glass-card project-card"
               onClick={() => setSelectedProject(project)}
             >
@@ -262,16 +386,16 @@ function App() {
               <button className="view-btn" aria-label={`View ${project.name}`}>
                 View Details
               </button>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* EDUCATION */}
       <section id="education">
-        <h2 className="section-title">Education</h2>
+        <Reveal as="h2" className="section-title">Education</Reveal>
 
-        <div className="glass-card edu-card">
+        <Reveal className="glass-card edu-card">
           <div className="edu-icon">
             <FaGraduationCap />
           </div>
@@ -298,35 +422,39 @@ function App() {
             </div>
           </div>
 
-          <div className="edu-cgpa" style={{ "--deg": `${8.74 * 36}deg` }}>
+          <div
+            ref={ringRef}
+            className="edu-cgpa"
+            style={{ "--deg": ringIn ? `${8.74 * 36}deg` : "0deg" }}
+          >
             <strong>8.74</strong>
             <small>CGPA</small>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ACHIEVEMENTS */}
       <section>
-        <h2 className="section-title">Achievements</h2>
+        <Reveal as="h2" className="section-title">Achievements</Reveal>
 
         <div className="achievements-grid">
-          <div className="glass-card">
+          <Reveal className="glass-card" delay={0}>
             <h3>🏆 Hackfest'25 Finalist</h3>
             <p>Selected among 600 teams at national-level hackathon.</p>
-          </div>
+          </Reveal>
 
-          <div className="glass-card">
+          <Reveal className="glass-card" delay={150}>
             <h3>🥉 HaccVerse'25</h3>
             <p>Secured 3rd Place in Open Innovation Category.</p>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* CONTACT */}
       <section id="contact" className="contact">
-        <h2 className="section-title">Let's Connect</h2>
+        <Reveal as="h2" className="section-title">Let's Connect</Reveal>
 
-        <div className="contact-buttons">
+        <Reveal className="contact-buttons" delay={150}>
           <a href="mailto:bpreetham58@gmail.com">Email</a>
           <a href="tel:+918073797732">Call</a>
           <a
@@ -336,7 +464,7 @@ function App() {
           >
             LinkedIn
           </a>
-        </div>
+        </Reveal>
       </section>
 
       {/* MODAL */}
