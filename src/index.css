@@ -503,3 +503,67 @@ section[data-slide="right"] { --slide-x: clamp(48px, 12vw, 150px); }
   .section-title::before { transform: none; }
   .hero-name, .hero-left, .hero-meta { animation: none; }
 }
+
+
+
+/* ===== ONE CHARACTER: CAR EXIT / RUN / CAR ENTRY ===== */
+.scroll-runner-track { position:fixed; inset:0; z-index:35; pointer-events:none; user-select:none; visibility:hidden; overflow:hidden; }
+.scroll-runner-track[data-active="true"] { visibility:visible; }
+.scroll-runner { position:absolute; top:0; left:0; width:var(--runner-size,128px); height:var(--runner-size,128px); transform-origin:var(--runner-pivot,50% 53%); transform:translate3d(var(--runner-x,0px),var(--runner-y,0px),0) scale(var(--runner-scale,1)); --runner-direction:1; --stride:.42s; will-change:transform; opacity:0; }
+.journey-car { position:absolute; top:0; left:0; width:var(--car-width,220px); transform:translate3d(var(--car-x,0px),var(--car-y,0px),0); opacity:var(--car-opacity,0); will-change:transform,opacity; }
+.journey-car svg { display:block; width:100%; height:auto; overflow:visible; }
+.journey-door { transform-origin:0 0; transform:scaleX(var(--door-scale,1)) skewY(var(--door-skew,0deg)); }
+.runner-figure { display:block; width:100%; height:100%; overflow:visible; transform:scaleX(var(--runner-direction)); }
+.runner-speed { opacity:0; }
+.runner-figure g { transform-box:view-box; }
+.runner-leg { transform-origin:28px 34px; }
+.runner-shin { transform-origin:28px 45px; }
+.runner-arm { transform-origin:30px 22px; }
+.runner-torso { transform-origin:28px 34px; transform:rotate(var(--pose-torso,0deg)); }
+.runner-leg.runner-back { transform:rotate(var(--pose-back-leg,9deg)); }
+.runner-leg.runner-front { transform:rotate(var(--pose-front-leg,-9deg)); }
+.runner-shin.runner-back { transform:rotate(var(--pose-back-knee,0deg)); }
+.runner-shin.runner-front { transform:rotate(var(--pose-front-knee,0deg)); }
+.runner-arm.runner-back { transform:rotate(var(--pose-back-arm,12deg)); }
+.runner-arm.runner-front { transform:rotate(var(--pose-front-arm,-8deg)); }
+.scroll-runner[data-running="true"] .runner-speed { opacity: .45; }
+.scroll-runner[data-running="true"] .runner-bob { animation: runner-bounce calc(var(--stride) / 2) ease-in-out infinite; }
+.scroll-runner[data-running="true"] .runner-torso { transform: rotate(13deg); }
+.scroll-runner[data-running="true"] .runner-leg { animation: runner-leg-cycle var(--stride) ease-in-out infinite; }
+.scroll-runner[data-running="true"] .runner-shin { animation: runner-knee-cycle var(--stride) ease-in-out infinite; }
+.scroll-runner[data-running="true"] .runner-arm { animation: runner-arm-cycle var(--stride) ease-in-out infinite; }
+.scroll-runner[data-running="true"] .runner-leg.runner-back,
+.scroll-runner[data-running="true"] .runner-shin.runner-back,
+.scroll-runner[data-running="true"] .runner-arm.runner-back { animation-delay: calc(var(--stride) / -2); }
+
+@keyframes runner-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes runner-leg-cycle {
+  0%, 100% { transform: rotate(-52deg); }
+  50% { transform: rotate(43deg); }
+}
+@keyframes runner-knee-cycle {
+  0%, 100% { transform: rotate(12deg); }
+  35% { transform: rotate(12deg); }
+  65% { transform: rotate(92deg); }
+  85% { transform: rotate(50deg); }
+}
+@keyframes runner-arm-cycle {
+  0%, 100% { transform: rotate(60deg); }
+  50% { transform: rotate(-70deg); }
+}
+
+@media (prefers-reduced-motion: reduce) { .scroll-runner-track { display:none !important; } }
+
+/* GT race-car rims rotate as the existing car drives away. */
+.race-wheel-spokes {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transform: rotate(var(--race-wheel-angle, 0deg));
+}
+
+/* Animation-gated page navigation. The old section remains visible until the journey finishes. */
+html.journey-scroll-controlled { scroll-snap-type: none; scroll-behavior: auto; scrollbar-gutter: stable; }
+html.journey-scroll-locked { overflow-y: hidden; overscroll-behavior-y: none; }
