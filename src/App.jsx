@@ -38,11 +38,101 @@ import {
   SiPostman,
 } from "react-icons/si";
 
+// Original vector concept previews (not screenshots of the live apps).
+// Embedded as image URLs so no extra assets or external requests are needed.
+const previewImage = (title, subtitle, accent, content) =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" font-family="Arial, sans-serif">
+      <defs>
+        <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#ffffff" opacity=".12"/>
+        </pattern>
+        <linearGradient id="bg" x2="1" y2="1">
+          <stop stop-color="#212121"/><stop offset="1" stop-color="#0b0b0b"/>
+        </linearGradient>
+      </defs>
+      <rect width="720" height="400" fill="url(#bg)"/>
+      <rect width="720" height="400" fill="url(#dots)"/>
+      <rect x="22" y="22" width="676" height="356" rx="20" fill="#111" stroke="#414141"/>
+      <circle cx="45" cy="48" r="5" fill="${accent}"/>
+      <circle cx="61" cy="48" r="5" fill="#444"/><circle cx="77" cy="48" r="5" fill="#444"/>
+      <text x="676" y="52" text-anchor="end" font-size="12" letter-spacing="2" fill="#999">PROJECT / CONCEPT</text>
+      <path d="M22 68H698" stroke="#343434"/>
+      <text x="45" y="106" fill="#fff" font-size="29" font-weight="700">${title}</text>
+      <text x="45" y="130" fill="#aaa" font-size="13">${subtitle}</text>
+      ${content}
+    </svg>`)}`;
+
+const projectPreviews = {
+  opportunity: previewImage("OpportUnity", "Accessible careers / AI job matching", "#77d9bd", `
+    <rect x="45" y="151" width="630" height="42" rx="9" fill="#202522" stroke="#3b5148"/>
+    <circle cx="65" cy="170" r="6" fill="none" stroke="#77d9bd" stroke-width="2"/>
+    <path d="M69 175l5 5" stroke="#77d9bd" stroke-width="2"/>
+    <text x="86" y="177" font-size="14" fill="#e0e8e4">Find your next opportunity</text>
+    <rect x="552" y="159" width="114" height="26" rx="6" fill="#77d9bd"/>
+    <text x="609" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#11271e">AI MATCH</text>
+    ${["Frontend Developer", "Data Analyst", "Software Engineer"].map((role, i) => `
+      <rect x="${45 + i * 213}" y="207" width="204" height="144" rx="10" fill="#1b1b1b" stroke="#373737"/>
+      <rect x="${60 + i * 213}" y="221" width="29" height="29" rx="7" fill="#29483e"/>
+      <path d="M${67+i*213} 235h15m-11-5v10" stroke="#77d9bd" stroke-width="2" stroke-linecap="round"/>
+      <text x="${60 + i * 213}" y="271" font-size="14" fill="#f2f2f2" font-weight="700">${role}</text>
+      <text x="${60 + i * 213}" y="290" font-size="12" fill="#aaa">Accessible opportunities</text>
+      <rect x="${60 + i * 213}" y="305" width="170" height="6" rx="3" fill="#343434"/>
+      <rect x="${60 + i * 213}" y="305" width="${135-i*16}" height="6" rx="3" fill="#77d9bd"/>
+      <text x="${60 + i * 213}" y="332" fill="#77d9bd" font-size="12">Explore match ↗</text>
+    `).join("")}
+  `),
+  gatherlink: previewImage("GatherLink", "Campus clubs / events / real-time community", "#a99aff", `
+    <rect x="45" y="151" width="166" height="200" rx="10" fill="#1a1a1a" stroke="#373737"/>
+    <text x="60" y="175" fill="#a99aff" font-size="12" font-weight="700">YOUR CAMPUS</text>
+    ${["Community feed", "Club directory", "Events", "Messages"].map((label, i) => `
+      <rect x="55" y="${187+i*34}" width="146" height="28" rx="6" fill="${i===0?"#332c4b":"#212121"}"/>
+      <circle cx="67" cy="${201+i*34}" r="4" fill="${i===0?"#a99aff":"#777"}"/>
+      <text x="80" y="${205+i*34}" font-size="12" fill="#ddd">${label}</text>`).join("")}
+    <rect x="222" y="151" width="271" height="200" rx="10" fill="#1a1a1a" stroke="#373737"/>
+    <circle cx="245" cy="175" r="11" fill="#a99aff"/>
+    <text x="264" y="180" font-size="13" font-weight="700" fill="#fff">Tech Club</text>
+    <rect x="235" y="195" width="245" height="101" rx="8" fill="#332c4b"/>
+    <circle cx="449" cy="219" r="37" stroke="#a99aff" fill="none" opacity=".45"/>
+    <path d="M403 283l32-56 38 56z" fill="#a99aff" opacity=".25"/>
+    <text x="249" y="231" font-size="12" letter-spacing="2" fill="#c9c0ff">CAMPUS EVENT</text>
+    <text x="249" y="259" font-size="25" font-weight="700" fill="#fff">Hackathon</text>
+    <text x="239" y="322" font-size="13" fill="#a99aff">♡ Like     ◇ Comment     ↗ Share</text>
+    <rect x="504" y="151" width="171" height="200" rx="10" fill="#1a1a1a" stroke="#373737"/>
+    <text x="518" y="175" fill="#a99aff" font-size="12" font-weight="700">LIVE CHAT</text>
+    ${["Hey team!", "Event is live!", "See you there."].map((msg,i)=>`
+      <rect x="${i===1?533:517}" y="${190+i*40}" width="126" height="29" rx="8" fill="${i===1?"#40355f":"#282828"}"/>
+      <text x="${i===1?543:527}" y="${208+i*40}" font-size="12" fill="#eee">${msg}</text>`).join("")}
+    <rect x="517" y="317" width="145" height="23" rx="6" fill="#222" stroke="#444"/>
+    <text x="526" y="332" fill="#999" font-size="11">Write a message…</text>
+  `),
+  finpredict: previewImage("FinPredict", "Financial intelligence / FinBERT sentiment", "#f0bc70", `
+    <rect x="45" y="151" width="404" height="200" rx="10" fill="#1a1a1a" stroke="#373737"/>
+    <text x="61" y="177" font-size="14" fill="#fff" font-weight="700">Market signal / illustrative</text>
+    <text x="433" y="177" text-anchor="end" font-size="12" fill="#f0bc70">AI FORECAST</text>
+    <path d="M65 201H430M65 235H430M65 269H430M65 303H430" stroke="#373737" stroke-dasharray="4 5"/>
+    <path d="M65 292L93 274L121 283L149 239L177 260L205 248L233 268L261 219L289 234L317 205L345 222L345 319H65Z" fill="#f0bc70" opacity=".12"/>
+    <polyline points="65,292 93,274 121,283 149,239 177,260 205,248 233,268 261,219 289,234 317,205 345,222" fill="none" stroke="#f0bc70" stroke-width="3" stroke-linejoin="round"/>
+    <polyline points="345,222 373,209 401,218 430,191" fill="none" stroke="#f0bc70" stroke-width="2.5" stroke-dasharray="6 5"/>
+    <path d="M345 188V319" stroke="#777" stroke-dasharray="3 4"/>
+    <text x="65" y="336" font-size="11" fill="#aaa">Historical</text><text x="430" y="336" text-anchor="end" font-size="11" fill="#aaa">Forecast</text>
+    <rect x="460" y="151" width="215" height="200" rx="10" fill="#1a1a1a" stroke="#373737"/>
+    <text x="476" y="176" font-size="13" font-weight="700" fill="#fff">News sentiment</text>
+    <circle cx="567" cy="229" r="32" fill="none" stroke="#343434" stroke-width="11"/>
+    <circle cx="567" cy="229" r="32" fill="none" stroke="#77d9bd" stroke-width="11" stroke-dasharray="105 201" transform="rotate(-90 567 229)"/>
+    <circle cx="567" cy="229" r="32" fill="none" stroke="#f0bc70" stroke-width="11" stroke-dasharray="47 201" stroke-dashoffset="-108" transform="rotate(-90 567 229)"/>
+    <text x="567" y="233" text-anchor="middle" font-size="11" fill="#ddd">FinBERT</text>
+    ${[["Positive","#77d9bd"],["Neutral","#f0bc70"],["Negative","#999"]].map(([label,color],i)=>`
+      <circle cx="481" cy="${284+i*21}" r="4" fill="${color}"/>
+      <text x="493" y="${288+i*21}" fill="#ddd" font-size="12">${label}</text>`).join("")}
+  `),
+};
+
 const projects = [
   {
     id: 1,
     name: "OpportUnity",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200",
+    image: projectPreviews.opportunity,
     short: "AI-powered job recommendation platform for specially-abled individuals.",
     tech: ["React.js", "TailwindCSS", "MongoDB", "Firebase"],
     details: [
@@ -57,7 +147,7 @@ const projects = [
   {
     id: 2,
     name: "GatherLink",
-    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200",
+    image: projectPreviews.gatherlink,
     short: "Campus engagement platform connecting clubs and students.",
     tech: ["React.js", "Node.js", "Express.js", "MongoDB", "Socket.IO"],
     details: [
@@ -72,7 +162,7 @@ const projects = [
   {
     id: 3,
     name: "FinPredict",
-    image: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200",
+    image: projectPreviews.finpredict,
     short: "AI-powered financial market prediction system.",
     tech: ["Python", "FastAPI", "FinBERT", "Docker", "MongoDB"],
     details: [
@@ -148,7 +238,7 @@ const skills = [
 
 /* ---------- scroll helpers ---------- */
 
-function useInView(threshold = 0.15) {
+function useInView(threshold = 0.15, repeat = false) {
   const ref = useRef(null);
   const [seen, setSeen] = useState(false);
   useEffect(() => {
@@ -156,21 +246,23 @@ function useInView(threshold = 0.15) {
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
+        if (e.isIntersecting && e.intersectionRatio >= threshold) {
           setSeen(true);
-          io.disconnect();
+          if (!repeat) io.disconnect();
+        } else if (repeat && e.intersectionRatio === 0) {
+          setSeen(false);
         }
       },
-      { threshold }
+      { threshold: repeat ? [0, threshold] : threshold }
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [threshold]);
+  }, [threshold, repeat]);
   return [ref, seen];
 }
 
 function Reveal({ as: Tag = "div", delay = 0, className = "", children, ...rest }) {
-  const [ref, seen] = useInView();
+  const [ref, seen] = useInView(0.15, true);
   return (
     <Tag
       ref={ref}
@@ -255,36 +347,128 @@ function Snow() {
   return <canvas className="snow" ref={cv} aria-hidden="true" />;
 }
 
-function SkillCard({ skill, delay }) {
-  const [open, setOpen] = useState(false);
+const skillCategoryIcons = [
+  <FaTerminal />, <FaReact />, <FaNodeJs />,
+  <FaDatabase />, <FaRobot />, <FaGraduationCap />,
+];
+
+function SkillsExplorer() {
+  const [active, setActive] = useState(null);
+  const total = skills.reduce((sum, skill) => sum + skill.items.length, 0);
+
+  return (
+    <>
+      <Reveal className="skills-toolbar" delay={70}>
+        <p className="skills-hint">Select a category to explore its technologies.</p>
+        <span className="skills-summary">{skills.length} categories <i /> {total} skills</span>
+      </Reveal>
+      <div className="skills-grid">
+        {skills.map((skill, i) => (
+          <SkillCard
+            key={skill.title}
+            skill={skill}
+            index={i}
+            open={active === i}
+            onToggle={() => setActive(current => current === i ? null : i)}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function SkillCard({ skill, index, open, onToggle }) {
+  const panelId = `skill-panel-${index}`;
+  const triggerId = `skill-trigger-${index}`;
   return (
     <Reveal
-      delay={delay}
+      delay={(index % 3) * 95}
       className={`glass-card skill-card ${skill.ai ? "ai-card" : ""} ${open ? "open" : ""}`}
     >
       <button
+        id={triggerId}
+        type="button"
         className="skill-head"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        aria-controls={panelId}
+        onClick={onToggle}
       >
-        <span className="skill-title">{skill.title}</span>
-        <span className="skill-count">{skill.items.length}</span>
+        <span className="skill-category-icon" aria-hidden="true">{skillCategoryIcons[index]}</span>
+        <span className="skill-heading">
+          <span className="skill-index">{String(index + 1).padStart(2, "0")} / CATEGORY</span>
+          <span className="skill-title">{skill.title}</span>
+          <span className="skill-count">{skill.items.length} technologies</span>
+        </span>
         <span className="skill-plus" aria-hidden="true" />
       </button>
-
-      <div className="skill-body">
+      <div id={panelId} role="region" aria-labelledby={triggerId} aria-hidden={!open} className="skill-body">
         <div className="skill-body-inner">
-          <div className="skill-tags">
-            {skill.items.map((item, j) => (
-              <span key={item.name} className="tag skill-tag" style={{ "--i": j }}>
-                <span className="skill-icon">{item.icon}</span>
-                {item.name}
-              </span>
-            ))}
+          <div className="skill-details">
+            <span className="skill-details-label">TECH STACK <i /></span>
+            <ul className="skill-tiles">
+              {skill.items.map((item, j) => (
+                <li key={item.name} className="skill-tile" style={{ "--i": j }}>
+                  <span className="skill-icon" aria-hidden="true">{item.icon}</span>
+                  <span>{item.name}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
     </Reveal>
+  );
+}
+
+const pages = [
+  ["home", "Home"], ["skills", "Skills"], ["projects", "Projects"],
+  ["education", "Education"], ["achievements", "Achievements"], ["contact", "Contact"],
+];
+
+function PageNavigation() {
+  const [active, setActive] = useState("home");
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const navBottom = document.querySelector(".navbar")?.getBoundingClientRect().bottom || 0;
+      const center = (navBottom + window.innerHeight) / 2;
+      let next = pages[0][0];
+      let closest = Infinity;
+      for (const [id] of pages) {
+        const rect = document.getElementById(id)?.getBoundingClientRect();
+        if (!rect) continue;
+        const distance = Math.max(rect.top - center, center - rect.bottom, 0);
+        if (distance < closest) { closest = distance; next = id; }
+      }
+      setActive(next);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    const app = document.querySelector(".app");
+    if (app) observer?.observe(app);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <nav className="page-navigation" aria-label="Portfolio pages">
+      <span className="page-number">{String(pages.findIndex(([id]) => id === active) + 1).padStart(2, "0")}</span>
+      {pages.map(([id, label]) => (
+        <a key={id} href={`#${id}`} aria-label={label} title={label}
+          aria-current={active === id ? "location" : undefined} className={active === id ? "active" : ""}>
+          <span className="page-dot" />
+        </a>
+      ))}
+      <span className="page-number">{String(pages.length).padStart(2, "0")}</span>
+    </nav>
   );
 }
 
@@ -308,6 +492,7 @@ function App() {
       {/* Animated particle background */}
       <ParticleBackground />
       <ScrollProgress />
+      <PageNavigation />
 
       {/* NAVBAR */}
       <nav className="navbar">
@@ -319,6 +504,7 @@ function App() {
             <a href="#skills" onClick={() => setMenuOpen(false)}>Skills</a>
             <a href="#projects" onClick={() => setMenuOpen(false)}>Projects</a>
             <a href="#education" onClick={() => setMenuOpen(false)}>Education</a>
+            <a href="#achievements" onClick={() => setMenuOpen(false)}>Achievements</a>
             <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
           </div>
 
@@ -356,20 +542,14 @@ function App() {
       </section>
 
       {/* SKILLS */}
-      <section id="skills" className="skills-section">
+      <section id="skills" className="skills-section" data-slide="left">
         <Snow />
         <Reveal as="h2" className="section-title">Skills &amp; Technologies</Reveal>
-        <p className="skills-hint">Tap a card to drop its skills.</p>
-
-        <div className="skills-grid">
-          {skills.map((skill, i) => (
-            <SkillCard key={skill.title} skill={skill} delay={(i % 3) * 120} />
-          ))}
-        </div>
+        <SkillsExplorer />
       </section>
 
       {/* PROJECTS */}
-      <section id="projects">
+      <section id="projects" data-slide="right">
         <Reveal as="h2" className="section-title">Featured Projects</Reveal>
 
         <div className="projects-grid">
@@ -380,7 +560,7 @@ function App() {
               className="glass-card project-card"
               onClick={() => setSelectedProject(project)}
             >
-              <img src={project.image} alt={project.name} />
+              <img src={project.image} alt={`${project.name} illustrated interface preview`} />
               <h3>{project.name}</h3>
               <p>{project.short}</p>
               <button className="view-btn" aria-label={`View ${project.name}`}>
@@ -392,7 +572,7 @@ function App() {
       </section>
 
       {/* EDUCATION */}
-      <section id="education">
+      <section id="education" data-slide="left">
         <Reveal as="h2" className="section-title">Education</Reveal>
 
         <Reveal className="glass-card edu-card">
@@ -434,7 +614,7 @@ function App() {
       </section>
 
       {/* ACHIEVEMENTS */}
-      <section>
+      <section id="achievements" data-slide="right">
         <Reveal as="h2" className="section-title">Achievements</Reveal>
 
         <div className="achievements-grid">
@@ -451,12 +631,11 @@ function App() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="contact">
+      <section id="contact" className="contact" data-slide="left">
         <Reveal as="h2" className="section-title">Let's Connect</Reveal>
 
         <Reveal className="contact-buttons" delay={150}>
           <a href="mailto:bpreetham58@gmail.com">Email</a>
-          <a href="tel:+918073797732">Call</a>
           <a
             href="https://www.linkedin.com/in/preetham-b-9b8671263/"
             target="_blank"
@@ -479,7 +658,7 @@ function App() {
               ✕
             </button>
 
-            <img src={selectedProject.image} alt={selectedProject.name} />
+            <img src={selectedProject.image} alt={`${selectedProject.name} illustrated interface preview`} />
             <h2>{selectedProject.name}</h2>
             <p>{selectedProject.short}</p>
 
