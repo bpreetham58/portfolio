@@ -648,7 +648,6 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 .scene-flying-medal { width: 32px; height: 39px; filter: drop-shadow(0 0 5px #ffc565); }
 .scroll-runner-track[data-medal-flight="true"] .scene-flying-medal { display: block; }
 .scene-flying-medal.medal-0 { left: var(--medal-x-0, 0px); top: var(--medal-y-0, 0px); transform: translate(-50%, -50%) scale(var(--medal-scale-0, 1)); }
-.scene-flying-medal.medal-1 { left: var(--medal-x-1, 0px); top: var(--medal-y-1, 0px); transform: translate(-50%, -50%) scale(var(--medal-scale-1, 1)); }
 @media (max-width: 760px) { .scene-impact-fx { width: 80px; height: 80px; } .scene-flying-medal { width: 26px; height: 32px; } }
 @media (prefers-reduced-motion: reduce) {
   .scene-content { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
@@ -732,3 +731,23 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 #skills .skill-card.open .skill-details::after { content:""; position:absolute; left:0;right:0; top:0; height:2px; background:#ff515e;box-shadow:0 0 8px #e72f40;pointer-events:none; animation:skill-holo-scan .68s ease-out both; }
 @keyframes skill-holo-scan { from{top:0;opacity:.85;} to{top:100%;opacity:0;} }
 @media(prefers-reduced-motion:reduce){ .portfolio-cinematic :is(#skills,#projects)[data-stunt-reveal="true"] .reveal, #skills .skill-card.open .skill-details::after {animation:none!important;} }
+
+/* ===== PAGE 4: knowledge awakening; PAGE 5: medal celebration ===== */
+.hero-meditation-legs, .hero-meditation-arms, .scene-knowledge, .scene-victory { display:none; }
+.scroll-runner-track[data-prop="meditate"] :is(.hero-meditation-legs,.hero-meditation-arms) { display:inline; }
+.scroll-runner-track[data-prop="meditate"] :is(.runner-leg,.runner-arm) { display:none; }
+.scene-knowledge,.scene-victory { position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none; }
+.scroll-runner-track[data-knowledge="true"] .scene-knowledge {display:block;filter:drop-shadow(0 0 7px #c72b43);}
+.scroll-runner-track[data-victory="true"] .scene-victory {display:block;filter:drop-shadow(0 0 5px #e6a934);}
+.portfolio-cinematic #education:is([data-scene-stage="playing"],[data-scene-stage="pending"]) .cinematic-title:not([data-impact]) > span { opacity:0; }
+#education .cinematic-title[data-impact="knowledge"] > span { animation:knowledge-title-in .75s ease-out both; }
+#achievements .cinematic-title[data-impact="victory"] > span { animation:victory-title-in .75s ease-out both; }
+@keyframes knowledge-title-in { 0%{opacity:0;transform:translateY(7px);text-shadow:0 0 18px #ed3853;} 45%{opacity:1;color:#ff9ea9;text-shadow:0 0 22px #e93854;} 100%{opacity:1;transform:none;color:var(--text);text-shadow:none;} }
+@keyframes victory-title-in { 0%,100%{transform:none;text-shadow:none;} 40%{transform:scale(1.035);color:#ffe3a0;text-shadow:0 0 20px #e9b74b;} }
+.portfolio-cinematic :is(#education,#achievements)[data-scene-stage="revealing"] > .scene-content {visibility:visible;opacity:1;pointer-events:none;}
+.portfolio-cinematic :is(#education,#achievements)[data-stunt-reveal="true"] .scene-content .reveal {opacity:1;transform:none;transition:none;}
+.portfolio-cinematic #education[data-stunt-reveal="true"] .edu-card {animation:knowledge-card-in .45s ease-out both;}
+.portfolio-cinematic #achievements[data-stunt-reveal="true"] .glass-card {animation:victory-card-in .48s ease-out var(--d,0ms) both;}
+@keyframes knowledge-card-in {from{opacity:0;transform:translateY(12px);box-shadow:0 0 20px #9c2439;} to{opacity:1;transform:none;box-shadow:none;}}
+@keyframes victory-card-in {from{opacity:0;transform:translateY(14px);box-shadow:0 0 24px #9e6e24;} to{opacity:1;transform:none;box-shadow:none;}}
+@media(prefers-reduced-motion:reduce){#education .cinematic-title > span,#achievements .cinematic-title > span{opacity:1!important;animation:none!important;} .portfolio-cinematic :is(#education,#achievements)[data-stunt-reveal="true"] .reveal{animation:none!important;}}

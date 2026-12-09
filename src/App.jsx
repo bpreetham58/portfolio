@@ -418,8 +418,8 @@ function ScrollRunner() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const titles = sections.map(s => s.querySelector('.cinematic-title'));
     const bodies = sections.map(s => s.querySelector('.scene-content'));
-    const lengths = [0, 5550, 3500, 2850, 2800, 0];
-    const effects = ['', 'crash', 'hammer', 'fire', 'medal'];
+    const lengths = [0, 5550, 3500, 4700, 3400, 0];
+    const effects = ['', 'crash', 'hammer', 'knowledge', 'victory'];
     let raf = 0, settleTimer = 0, active = 0, phase = null, current = null;
     let queued = null, gesture = null, lastWheel = -Infinity, disposed = false;
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -455,8 +455,8 @@ function ScrollRunner() {
     const impact = i => { if (titles[i] && !titles[i].dataset.impact) titles[i].dataset.impact = effects[i]; };
     const schedule = () => { if (!raf && !disposed) raf = requestAnimationFrame(frame); };
     const lock = on => { root.classList.toggle('cinematic-busy', on); };
-    const resetFx = () => { track.dataset.fx = 'none'; track.dataset.prop = 'none'; track.dataset.medalFlight = 'false'; track.dataset.drifting = 'false'; track.dataset.hologram = 'false'; };
-    const hide = () => { track.dataset.active = 'false'; runner.dataset.running = 'false'; resetFx(); };
+    const resetFx = () => { track.dataset.fx = 'none'; track.dataset.prop = 'none'; track.dataset.medalFlight = 'false'; track.dataset.drifting = 'false'; track.dataset.hologram = 'false'; track.dataset.knowledge = 'false'; track.dataset.victory = 'false'; };
+    const hide = () => { track.dataset.active = 'false'; track.dataset.wearingMedal = 'false'; runner.dataset.running = 'false'; resetFx(); };
     const geometry = () => {
       const w = root.clientWidth, h = window.innerHeight, nav = navHeight(), mobile = w < 760;
       const size = mobile ? 76 : 108, cw = Math.min(w - 12, mobile ? 124 : 178);
@@ -472,7 +472,7 @@ function ScrollRunner() {
       const y = clamp(r.top + r.height * .54, g.nav + 16, g.h - 30);
       return { x, y, r };
     };
-    const base = g => ({ ...g.park, scale: 1, direction: -1, angles: neutral, opacity: 1, running: false, carX: g.car.x, carY: g.car.y, carOpacity: 0, carRot: 0, drifting: false, skid: 0, door: 0, wheel: 0, prop: 'none', medal: active >= 4 });
+    const base = g => ({ ...g.park, scale: 1, direction: -1, angles: neutral, opacity: 1, running: false, carX: g.car.x, carY: g.car.y, carOpacity: 0, carRot: 0, drifting: false, skid: 0, door: 0, wheel: 0, prop: 'none', medal: active === 4 && phase?.kind !== 'scroll' });
     const travel = (v, from, to, t) => {
       const k = ease(t);
       v.x = mix(from.x, to.x, k); v.y = mix(from.y, to.y, k) - Math.sin(k * Math.PI) * 8;
@@ -548,6 +548,52 @@ function ScrollRunner() {
         node.style.opacity=String(part(age,.12+j*.045,.32+j*.045));
       });
     };
+    // The seated pose reuses the same formal shirt, face and hair SVG rig.
+    const knowledgeFx = track.querySelector('.scene-knowledge');
+    const books = [...knowledgeFx.querySelectorAll('.knowledge-book')];
+    const victoryFx = track.querySelector('.scene-victory');
+    const knowledgeFrame = (v, g, t, elapsed) => {
+      const age = (elapsed - 1060) / 2310;
+      track.dataset.knowledge = String(age >= 0 && age < 1);
+      knowledgeFx.setAttribute('viewBox', `0 0 ${g.w} ${g.h}`);
+      knowledgeFx.style.opacity = String(part(age,0,.15)*(1-part(age,.84,1)));
+      const x = v.x + g.size*.53, y = v.y + g.size*.40;
+      const rx = Math.min(g.size*.94, (g.w-45)/2), ry = g.size*.34;
+      const ring = knowledgeFx.querySelector('.knowledge-ring');
+      ring.setAttribute('transform', `translate(${x} ${v.y+g.size*.74}) scale(${g.size/108})`);
+      const converge = part(age,.66,.88);
+      books.forEach((book,j) => {
+        const a = age*Math.PI*3.1 + j*Math.PI*2/3;
+        const bx = mix(x+Math.cos(a)*rx,t.x+(j-1)*20,converge);
+        const by = mix(y+Math.sin(a)*ry,t.y,converge);
+        book.setAttribute('transform',`translate(${bx} ${by}) rotate(${Math.sin(a)*12*(1-converge)}) scale(${mix(.72,1.04,(Math.sin(a)+1)/2)*(1-.7*converge)*(g.size/108)})`);
+      });
+      knowledgeFx.querySelector('.knowledge-stream').setAttribute('d',`M${x} ${y} Q${x+g.size*.35} ${(y+t.y)/2} ${t.x} ${t.y}`);
+      knowledgeFx.querySelector('.knowledge-stream').style.opacity = String(part(age,.57,.72)*(1-part(age,.84,1)));
+    };
+    // Fly one gold medal from the heading onto the hero's shirt.
+    const flyMedal = (t, v, g, progress) => {
+      const k = ease(clamp(progress));
+      const chestX = v.x + g.size * (v.direction < 0 ? 34 : 30) / 64;
+      const chestY = v.y + g.size * 27 / 64;
+      const medalScale = mix(1, .29 * g.size / 108, k);
+      track.dataset.medalFlight = String(progress >= 0 && progress < 1);
+      px('--medal-x-0', mix(t.x, chestX, k));
+      px('--medal-y-0', mix(t.y, chestY - 6 * medalScale, k) - Math.sin(Math.PI*k)*32);
+      set('--medal-scale-0', medalScale);
+    };
+    const victoryFrame = (v,g,elapsed) => {
+      const age = (elapsed-1640)/1500;
+      track.dataset.victory = String(age>=0 && age<1);
+      victoryFx.setAttribute('viewBox',`0 0 ${g.w} ${g.h}`);
+      victoryFx.style.opacity=String(part(age,0,.10)*(1-part(age,.78,1)));
+      const x=v.x+g.size*.52, y=v.y-g.size*.12;
+      victoryFx.querySelectorAll('.victory-particle').forEach((p,j)=>{
+        const a=j*2.399963, r=(24+(j%7)*11)*part(age,0,.8);
+        const dx=Math.cos(a)*r,dy=Math.sin(a)*r+45*age*age;
+        p.setAttribute('transform',`translate(${x+dx} ${y+dy}) rotate(${j*37+age*120})`);
+      });
+    };
     const draw = (v, g) => {
       track.dataset.active = 'true';
       px('--runner-size', g.size); px('--car-width', g.cw);
@@ -567,33 +613,13 @@ function ScrollRunner() {
       runner.dataset.running = String(v.running);
       ['back-leg','front-leg','back-knee','front-knee','back-arm','front-arm','torso'].forEach((k, i) => runner.style.setProperty(`--pose-${k}`, `${v.angles[i]}deg`));
       if (v.prop === 'hammer') drawHammer(v.hammer || hammerRest);
-      track.dataset.prop = v.prop; track.dataset.wearingMedal = String(v.medal); track.dataset.drifting = String(!!v.drifting);
+      track.dataset.prop = v.prop; track.dataset.wearingMedal = String(active === 4 && phase?.kind !== 'scroll' && v.medal); track.dataset.drifting = String(!!v.drifting);
       current = { x: v.x, y: v.y };
     };
     const sparks = (kind, t, age) => {
       track.dataset.fx = age >= 0 && age < 1 ? kind : 'none';
       px('--impact-x', t.x); px('--impact-y', t.y);
       set('--impact-progress', clamp(age));
-    };
-    const flame = (t, age) => {
-      track.dataset.fx = age >= 0 && age < 1 ? 'fire' : 'none';
-      const size = Math.min(38, Math.max(26, t.r.height * .72));
-      px('--fire-x', t.x);
-      px('--fire-y', t.r.top + t.r.height * .60);
-      px('--fire-width', size);
-      px('--fire-height', size * 1.15);
-      set('--fire-alpha', part(age, 0, .16) * (1 - part(age, .58, 1)));
-    };
-    const flyMedals = (t, v, g, progress) => {
-      track.dataset.medalFlight = String(progress >= 0 && progress < 1);
-      const k = clamp(progress), chestX = v.x + g.size * (v.direction < 0 ? 34 : 30) / 64;
-      const chestY = v.y + g.size * 26 / 64;
-      for (let i = 0; i < 2; i++) {
-        const p = ease(clamp((k - i * .13) / .87));
-        px(`--medal-x-${i}`, mix(t.x + (i ? 17 : -17), chestX + (i ? 4 : -4), p));
-        px(`--medal-y-${i}`, mix(t.y, chestY, p) - Math.sin(p * Math.PI) * (24 + i * 11));
-        set(`--medal-scale-${i}`, mix(1, .43, p));
-      }
     };
     const sceneFrame = (i, elapsed, g) => {
       const v = base(g), t = phase.target;
@@ -664,6 +690,39 @@ function ScrollRunner() {
             }
           }
         }
+      } else if (i === 3) {
+        // Page 4: sit on the floor, meditate, and send the books' energy into the heading.
+        const at={x:clamp(g.w*.5-g.size*.5,0,g.w-g.size), y:clamp(Math.max(t.y+g.size*.65,g.h*.48),g.nav+8,g.h-g.size-15)};
+        if(elapsed<700) travel(v,phase.from||g.park,at,elapsed/700);
+        else if(elapsed<1060) {
+          const k=part(elapsed,700,1060); v.x=at.x;v.y=at.y+g.size*.18*k;v.angles=blend(neutral,crouch,k);
+        } else if(elapsed<3370) {
+          v.x=at.x;v.y=at.y+g.size*.18;v.prop='meditate';v.angles=[...neutral];
+          knowledgeFrame(v,g,t,elapsed);
+          if(elapsed>=2720) impact(i);
+        } else if(elapsed<3650) {
+          const k=part(elapsed,3370,3650);v.x=at.x;v.y=at.y+g.size*.18*(1-k);v.angles=blend(crouch,neutral,k);
+          impact(i);
+        } else {
+          travel(v,at,g.park,(elapsed-3650)/540);impact(i);
+          if(elapsed>=4190 && sections[3].dataset.sceneStage==='playing') setStage(3,'revealing');
+        }
+      } else if (i === 4) {
+        // Page 5: a gold medal lands on the hero, followed by a simple celebration.
+        const at={x:clamp(g.w*.50-g.size*.5,0,g.w-g.size), y:clamp(Math.max(t.y+g.size*.90,g.h*.52),g.nav+g.size*.75,g.h-g.size-12)};
+        if(elapsed<720) travel(v,phase.from||g.park,at,elapsed/720);
+        else {
+          v.x=at.x;v.y=at.y;v.direction=-1;v.angles=[...neutral];
+          if(elapsed>=900 && elapsed<1640) flyMedal(t,v,g,(elapsed-900)/740);
+          if(elapsed>=1640) {
+            v.medal=true;impact(i);victoryFrame(v,g,elapsed);
+            // Brief raised arm, then relax before moving to the corner.
+            const cheer=part(elapsed,1640,1900)*(1-part(elapsed,2060,2340));
+            v.angles[5]=mix(neutral[5],-110,cheer);
+            if(elapsed>=2340) travel(v,at,g.park,(elapsed-2340)/650);
+            if(elapsed>=2480 && sections[4].dataset.sceneStage==='playing') setStage(4,'revealing');
+          }
+        }
       } else {
         // Hand props are attached to the existing articulated SVG arm.
         const action = i === 2 ? { x: 7, y: 17 } : i === 3 ? { x: 9, y: 15 } : { x: 34, y: 26 };
@@ -698,24 +757,6 @@ function ScrollRunner() {
             impact(i); sparks('hammer',t,(elapsed-1580)/740);
           }
           if(elapsed>=1910 && sections[2].dataset.sceneStage==='playing') setStage(2,'revealing');
-        } else if (i === 3) {
-          // A small torch touches the heading, then a brief flame fades away.
-          v.prop = elapsed >= 720 && elapsed < 1900 ? 'torch' : 'none';
-          if (elapsed >= 720 && elapsed < 1900) {
-            v.angles = [...neutral];
-            v.angles[5] = mix(-8, -15, part(elapsed, 720, 1080));
-            if (elapsed >= 1550) v.angles[5] = mix(-15, -8, part(elapsed, 1550, 1900));
-          }
-          if (elapsed >= 1080) { impact(i); flame(t, (elapsed - 1080) / 1050); }
-          if (elapsed >= 1900) travel(v, at, g.park, (elapsed - 1900) / 650);
-        } else {
-          if (elapsed >= 720 && elapsed < 1930) {
-            v.angles = [...neutral]; v.angles[5] = mix(-8, -104, part(elapsed, 720, 1080));
-            if (elapsed >= 1550) v.angles[5] = mix(-104, -8, part(elapsed, 1550, 1930));
-          }
-          if (elapsed >= 1080 && elapsed < 1750) { impact(i); flyMedals(t, v, g, (elapsed - 1080) / 670); }
-          v.medal = elapsed >= 1750;
-          if (elapsed >= 1930) travel(v, at, g.park, (elapsed - 1930) / 720);
         }
       }
       draw(v, g);
@@ -861,54 +902,62 @@ function ScrollRunner() {
           </g>
           <ellipse cx="30" cy="60" rx="16" ry="2" fill="currentColor" opacity=".13" />
           <g className="runner-bob" strokeLinecap="round" strokeLinejoin="round">
-            {/* Dark fitted denim and leather boots. Keep all joint pivots. */}
+            {/* Straight-cut formal trousers with pressed creases and polished dress shoes. */}
             <g className="runner-leg runner-back">
-              <path d="M28 34L28 45" stroke="#666b73" strokeWidth="7.2" />
-              <path d="M28 34L28 45" stroke="#252830" strokeWidth="5.8" />
+              <path d="M23.8 34H31.8L31.5 46H24.4Z" fill="#101114" stroke="#51545b" strokeWidth=".65" />
               <g className="runner-shin runner-back">
-                <path d="M28 45L28 54" stroke="#666b73" strokeWidth="5.8" />
-                <path d="M28 45L28 54" stroke="#20232a" strokeWidth="4.5" />
-                <path d="M25 51.8H30.6V54L34.2 55.2Q36 56.6 34.7 58H24.8Z" fill="#101114" stroke="#777d85" strokeWidth=".65" />
-                <path d="M25 58H35" stroke="#b5b8bd" strokeWidth=".9" />
+                <path d="M24.4 44H31.5L31.8 54.5H24.1Z" fill="#111215" stroke="#51545b" strokeWidth=".65" />
+                <path d="M28.7 45.5L28.6 53.5" stroke="#32353a" strokeWidth=".55" />
+                <path d="M24.6 54.1H31.3L34.8 55.4Q37.1 56.5 35 58.1H24.1Q23.4 56.5 24.6 54.1Z" fill="#08090b" stroke="#858a90" strokeWidth=".55" />
+                <path d="M24.4 58.1H35M31.5 55.1L34 55.7" stroke="#55585e" strokeWidth=".75" />
               </g>
             </g>
             <g className="runner-leg runner-front">
-              <path d="M28 34L28 45" stroke="#9297a0" strokeWidth="7.3" />
-              <path d="M28 34L28 45" stroke="#343942" strokeWidth="5.9" />
-              <path d="M29.8 36V43" stroke="#777e89" strokeWidth=".6" />
+              <path d="M24 34H32.2L31.8 46H24.4Z" fill="#191a1d" stroke="#686c73" strokeWidth=".65" />
+              <path d="M29.5 35.3L29.2 44.5" stroke="#4a4d53" strokeWidth=".55" />
               <g className="runner-shin runner-front">
-                <path d="M28 45L28 54" stroke="#9297a0" strokeWidth="5.9" />
-                <path d="M28 45L28 54" stroke="#2d323a" strokeWidth="4.6" />
-                <path d="M25 51.8H31V54L35.7 55.5Q37.1 57 35.7 58H24.7Z" fill="#15171c" stroke="#a1a5ac" strokeWidth=".7" />
-                <path d="M30.1 54.4L32.4 54.8M30.1 55.6L33.1 56" stroke="#aaaeb5" strokeWidth=".55" />
-                <path d="M25 58H36" stroke="#e1e1e1" strokeWidth="1" />
+                <path d="M24.4 44H31.8L32 54.5H24Z" fill="#151619" stroke="#686c73" strokeWidth=".65" />
+                <path d="M29.2 45.4L29 53.6" stroke="#494c52" strokeWidth=".55" />
+                <path d="M24.6 54H31.6L35.7 55.5Q38 56.7 35.9 58.2H24Q23.4 56.7 24.6 54Z" fill="#090a0c" stroke="#a0a4aa" strokeWidth=".65" />
+                <path d="M24.4 58.2H36M31.7 54.9L34 55.3M31.7 55.9L34.9 56.4" stroke="#62666c" strokeWidth=".6" />
               </g>
             </g>
+            <g className="hero-meditation-legs">
+              <path d="M28 35Q12 34 10 42Q10 48 31 48L45 45Q51 42 46 38Q39 34 28 35Z" fill="#121316" stroke="#656970" strokeWidth=".85"/>
+              <path d="M25 35Q42 35 46 41L22 49Q16 51 14 47L36 39" fill="#1a1b1e" stroke="#5b5f66" strokeWidth=".8"/>
+              <path d="M10 41Q14 36 20 39L41 46L37 50L13 47Q9 46 10 41Z" fill="#141518" stroke="#4e5158" strokeWidth=".8"/>
+              <path d="M36 46L43 44Q47 45 47 48L39 51L34 49Z M15 45L22 47L19 51L10 50Q7 47 10 46Z" fill="#101114" stroke="#969ba3" strokeWidth=".8"/>
+            </g>
             <g className="runner-torso">
-              {/* Rear sleeve and hand behind the jacket. */}
+              {/* Rear white shirt sleeve and hand. */}
               <g className="runner-arm runner-back">
-                <path d="M24.8 19.5L15.8 29.7L19.5 33" stroke="#747982" strokeWidth="6" />
-                <path d="M24.8 19.5L15.8 29.7L19.5 33" stroke="#202226" strokeWidth="4.8" />
-                <path d="M19.5 33L21.5 34.8" stroke="#c39b80" strokeWidth="3.4" />
+                <path d="M24.8 19.5L15.8 29.7L21.5 34.8" stroke="#a77d65" strokeWidth="4.2" />
+                <path d="M15.8 29.7L21.5 34.8" stroke="#d5a687" strokeWidth="3.5" />
+                <path d="M24.8 19.5L16.6 28.8" stroke="#989da5" strokeWidth="6.1" />
+                <path d="M24.8 19.5L16.6 28.8" stroke="#e9ebee" strokeWidth="5" />
+                <path d="M14.6 27.4L18.7 30.8" stroke="#fff" strokeWidth="1.5" />
               </g>
-              {/* White tee, structured black leather, lapels, seams and zipper. */}
-              <path d="M26.8 13.8L26.5 18.4Q30 21 33.6 17.9L32.4 13.5Z" fill="#c99e80" />
-              <path d="M25.5 17L30.1 18.8L34 16.8L36.9 33.4L22.8 33.4Z" fill="#22252c" stroke="#777e88" strokeWidth=".5" />
-              <path d="M25.7 16L21 17.9Q18.8 19 18.4 22.3L19.6 32.9L26.3 34.4L28.7 22.2Z" fill="#15171a" stroke="#969ba3" strokeWidth=".8" />
-              <path d="M33.2 16L37.4 17.7Q40 19.2 40 22.3L38.1 33.6L31.9 34.5L31 22.1Z" fill="#212428" stroke="#969ba3" strokeWidth=".8" />
-              <path d="M25.7 16L23 20.5L26 21.1L24.2 24.1L28.7 28.3L28.7 22.2Z" fill="#41454b" stroke="#a2a6ac" strokeWidth=".5" />
-              <path d="M33.2 16L35.7 20.3L33.3 21.2L35.2 24L31.6 27.5L31 22.1Z" fill="#44494f" stroke="#a2a6ac" strokeWidth=".5" />
-              <path d="M28.4 26.2L27.1 33.4M31.5 27.1L32.1 33.7" stroke="#aeb3bb" strokeWidth=".55" />
-              <path d="M21.6 28.8L25.3 27.3M34.6 27.3L37.4 28.5" stroke="#c1c4ca" strokeWidth=".75" />
-              <path d="M20 33L26.3 34.4M32 34.4L38 33.4" stroke="#666c74" strokeWidth="1.1" />
-              <circle cx="34.9" cy="22.4" r=".7" fill="#d71921" />
-              {/* Front articulated leather sleeve, cuff and hand. */}
+              {/* Formal shirt and belt. */}
+              {/* Open-collar, tucked-in white dress shirt; tailored waist. */}
+              <path d="M26.8 13.8L26 19.2L30.7 24L34.2 18.5L32.4 13.5Z" fill="#d5a685" />
+              <path d="M25.8 16L21.5 17.8Q19 18.7 18.7 22L22.5 32.7L35.2 32.7L39 22Q39 19 36.5 17.8L33.5 16L30.6 23.1Z" fill="#fafafa" stroke="#a1a5ad" strokeWidth=".65" />
+              <path d="M20.2 20.5L23.5 23.7L25 32.5H22.6L19.7 23Z" fill="#d7dade" />
+              <path d="M36.5 21L38.3 23L35.1 32.6H33.3L35.2 25Z" fill="#d5d8dd" />
+              <path d="M25.8 16L30.6 23.1L25.4 21.2L23.9 18.2Z M33.5 16L30.6 23.1L34.8 21.1L35.5 18.2Z" fill="#fff" stroke="#adb0b7" strokeWidth=".45" />
+              <path d="M30.6 23.1V32.7" stroke="#b7bbc2" strokeWidth=".55" />
+              <path d="M25 26L25.8 29.8L25 32.3M34.3 26.5L33.5 30.5" stroke="#c7cbd0" strokeWidth=".55" />
+              {[25,28,31].map(y=><circle key={y} cx="31.1" cy={y} r=".35" fill="#8b9098" />)}
+              <path d="M22.5 32.7H35.2L35.4 35.5H22.3Z" fill="#101114" stroke="#5f6269" strokeWidth=".45" />
+              <path d="M22.8 33.3H34.9" stroke="#303238" strokeWidth=".65" />
+              <rect x="28.9" y="32.9" width="2.6" height="1.4" rx=".25" fill="#73767b" />
+              {/* Front articulated white shirt sleeve, cuff and hand. */}
               <g className="runner-arm runner-front">
-                <path d="M33.7 20.8L42.2 28.4L45.5 34.5" stroke="#9a9fa7" strokeWidth="6.9" />
-                <path d="M33.7 20.8L42.2 28.4L45.5 34.5" stroke="#25282d" strokeWidth="5.7" />
-                <path d="M35.4 21.4L41.9 27.3" stroke="#666c75" strokeWidth=".8" />
-                <path d="M44 32.9L47 34.2" stroke="#b9bdc5" strokeWidth=".8" />
-                <path d="M45.6 34.8L47.2 37" stroke="#e0b495" strokeWidth="3.5" />
+                <path d="M33.7 20.8L42.2 28.4L47.2 37" stroke="#a87960" strokeWidth="4.8" />
+                <path d="M42.2 28.4L47.2 37" stroke="#e0b495" strokeWidth="3.8" />
+                <path d="M33.7 20.8L41.8 28" stroke="#9a9fa7" strokeWidth="6.9" />
+                <path d="M33.7 20.8L41.8 28" stroke="#fafafa" strokeWidth="5.7" />
+                <path d="M35.4 21.4L40.4 25.9" stroke="#c2c7cf" strokeWidth=".7" />
+                <path d="M39.8 30L44.1 25.5" stroke="#fff" strokeWidth="1.5" />
                 <g className="hero-holo-device">
                   <rect x="43.5" y="32.5" width="9" height="6" rx="1.2" fill="#29262b" stroke="#ef525b" strokeWidth=".8" />
                   <path d="M45 34h6m-4 2h3" stroke="#ff7c85" strokeWidth=".65" />
@@ -924,10 +973,12 @@ function ScrollRunner() {
                 </g>
               </g>
               <g className="two-hand-hammer">
-                <path className="hammer-back-arm" stroke="#8c919a" strokeWidth="6.5" />
-                <path className="hammer-back-arm" stroke="#25282d" strokeWidth="5" />
-                <path className="hammer-front-arm" stroke="#9da3ac" strokeWidth="7" />
-                <path className="hammer-front-arm" stroke="#292c32" strokeWidth="5.5" />
+                <path className="hammer-back-arm" stroke="#8c919a" strokeWidth="6.5" pathLength="100" strokeDasharray="55 100" />
+                <path className="hammer-back-arm" stroke="#d9aa8a" strokeWidth="3.8" />
+                <path className="hammer-back-arm" stroke="#fafafa" strokeWidth="5" pathLength="100" strokeDasharray="54 100" />
+                <path className="hammer-front-arm" stroke="#9da3ac" strokeWidth="7" pathLength="100" strokeDasharray="55 100" />
+                <path className="hammer-front-arm" stroke="#d9aa8a" strokeWidth="3.8" />
+                <path className="hammer-front-arm" stroke="#fafafa" strokeWidth="5.5" pathLength="100" strokeDasharray="54 100" />
                 <g className="hammer-shaft">
                   <path d="M0 10V-29" stroke="#111" strokeWidth="4.7" />
                   <path d="M0 10V-29" stroke="#b37a45" strokeWidth="2.8" />
@@ -939,11 +990,19 @@ function ScrollRunner() {
                 <circle className="hammer-back-hand" r="2.25" fill="#c69b7d" stroke="#805e4e" strokeWidth=".4" />
                 <circle className="hammer-front-hand" r="2.5" fill="#dfb18e" stroke="#805e4e" strokeWidth=".4" />
               </g>
+              <g className="hero-meditation-arms" fill="none">
+                <path d="M16 31L15 40M44 31L43 40" stroke="#d9aa8a" strokeWidth="3.8"/>
+                <path d="M23 21L16 31M36 21L44 31" stroke="#969ba3" strokeWidth="6.5"/>
+                <path d="M23 21L16 31M36 21L44 31" stroke="#fafafa" strokeWidth="5.1"/>
+                <path d="M13.6 29.5L18.4 32.5M41.5 32.5L46.4 29.5" stroke="#fff" strokeWidth="1.4"/>
+                <path d="M12 41L16 40L19 41M40 41L44 40L47 41" stroke="#dfb18e" strokeWidth="2.8"/>
+                <circle cx="15.8" cy="40.2" r="1.2" stroke="#f1c3a1" strokeWidth=".7"/>
+                <circle cx="43.8" cy="40.2" r="1.2" stroke="#f1c3a1" strokeWidth=".7"/>
+              </g>
               <g className="hero-worn-medals">
-                <path d="M25 16L29 26L34 16" stroke="#b92c37" strokeWidth="1.7" />
-                <path d="M27 16L32 27L35 16" stroke="#507bd0" strokeWidth="1.5" />
-                <circle cx="29" cy="26" r="2.1" fill="#ffc85b" stroke="#fff0ba" strokeWidth=".5" />
-                <circle cx="32" cy="27" r="2" fill="#d68a4a" stroke="#ffd6aa" strokeWidth=".5" />
+                <path d="M25 16L30 27L35 16" stroke="#b92c37" strokeWidth="1.7" />
+                <circle cx="30" cy="27" r="2.65" fill="#e7aa36" stroke="#fff0ba" strokeWidth=".6" />
+                <circle cx="30" cy="27" r="1.6" fill="#ffd76f" stroke="#ac762d" strokeWidth=".3" />
               </g>
               {/* Anime-inspired swept-back layered hair, amber eye and sharp jaw. */}
               <g transform="translate(29 14) scale(1.12) translate(-29 -14)">
@@ -971,6 +1030,32 @@ function ScrollRunner() {
         </svg>
       </div>
       <RunnerCar foreground />
+      <svg className="scene-knowledge" aria-hidden="true">
+        <g className="knowledge-ring">
+          <ellipse rx="75" ry="15" fill="#741221" fillOpacity=".16" stroke="#d62b45" strokeWidth="1.5"/>
+          <ellipse rx="60" ry="10" fill="none" stroke="#fb5261" strokeDasharray="4 7" strokeWidth=".9"/>
+        </g>
+        <path className="knowledge-stream" fill="none" stroke="#ff4b63" strokeWidth="2.4" strokeDasharray="5 6" strokeLinecap="round"/>
+        {[0,1,2].map(j=><g key={j} className="knowledge-book">
+          <path d="M0 -9Q-11 -15 -24 -9V11Q-12 6 0 13Q12 6 24 11V-9Q11 -15 0 -9Z" fill="#39131c" stroke="#ff596d" strokeWidth="1.4"/>
+          <path d="M0 -7Q-11 -13 -21 -7V8Q-12 3 0 10Q12 3 21 8V-7Q11 -13 0 -7Z" fill="#ecb6b7" stroke="#ff7786" strokeWidth=".6"/>
+          <path d="M0 -7V10M-17 -4L-5 -2M-17 0L-5 2M5 -2L17 -4M5 2L17 0" stroke="#8c3143" strokeWidth=".9" fill="none"/>
+        </g>)}
+      </svg>
+      <div className="scene-flying-medal medal-0">
+        <svg viewBox="0 0 40 48" aria-hidden="true">
+          <path d="M6 3L16 3L25 25L18 28Z" fill="#b92c37" stroke="#f5f5f5" strokeWidth=".65" />
+          <path d="M24 3H34L22 28L16 25Z" fill="#d94b55" stroke="#f5f5f5" strokeWidth=".65" />
+          <circle cx="20" cy="32" r="13" fill="#e7aa36" stroke="#ffedb2" strokeWidth="1.5" />
+          <circle cx="20" cy="32" r="9.5" fill="#ffd76f" stroke="#8d5729" strokeWidth=".7" />
+          <path d="M20 25L22.2 29.5L27 30.3L23.5 33.7L24.4 38.5L20 36.2L15.6 38.5L16.5 33.7L13 30.3L17.8 29.5Z" fill="#fff1bc" />
+        </svg>
+      </div>
+      <svg className="scene-victory" aria-hidden="true">
+        {Array.from({length:30},(_,j)=><g key={j} className="victory-particle">
+          {j%3===0?<path d="M0 -5L1.2 -1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2 -1.2Z" fill="#fff2bf"/>:<rect x="-1.5" y="-3" width="3" height="6" rx=".6" fill={j%2?'#efb744':'#ffdd83'}/>}
+        </g>)}
+      </svg>
       <svg className="scene-hologram" aria-hidden="true">
         <g className="holo-hub">
           <circle r="23" fill="#270c12" fillOpacity=".8" stroke="#e83b48" strokeDasharray="5 4" />
@@ -997,25 +1082,7 @@ function ScrollRunner() {
           ))}
         </svg>
       </div>
-      <div className="scene-fire-fx">
-        <svg viewBox="0 0 36 44" aria-hidden="true">
-          <g className="simple-title-flame">
-            <path d="M18 42C7 42 3 35 5 27C6 22 10 18 11 13C14 16 15 20 15 22C21 16 22 8 21 2C29 10 34 21 32 30C31 38 25 42 18 42Z" fill="#ff782d" />
-            <path d="M18 40C11 40 10 34 13 29C15 26 18 23 19 19C25 25 28 31 25 36C24 39 21 40 18 40Z" fill="#ffcf59" />
-          </g>
-        </svg>
-      </div>
-      {[0, 1].map(i => (
-        <div className={`scene-flying-medal medal-${i}`} key={i}>
-          <svg viewBox="0 0 40 48" aria-hidden="true">
-            <path d="M6 3L16 3L25 25L18 28Z" fill={i ? '#447ac3' : '#d71921'} stroke="#f5f5f5" strokeWidth=".65" />
-            <path d="M24 3H34L22 28L16 25Z" fill={i ? '#83a9ed' : '#f0676c'} stroke="#f5f5f5" strokeWidth=".65" />
-            <circle cx="20" cy="32" r="13" fill={i ? '#b97442' : '#dca638'} stroke="#ffedb2" strokeWidth="1.5" />
-            <circle cx="20" cy="32" r="9.5" fill={i ? '#e6a76f' : '#ffd76f'} stroke="#8d5729" strokeWidth=".7" />
-            <path d="M20 25L22.2 29.5L27 30.3L23.5 33.7L24.4 38.5L20 36.2L15.6 38.5L16.5 33.7L13 30.3L17.8 29.5Z" fill="#fff1bc" />
-          </svg>
-        </div>
-      ))}
+
     </div>
   );
 }
@@ -1177,39 +1244,39 @@ function ContactFinale() {
         <svg className="contact-resting-hero" viewBox="0 0 180 84" fill="none" strokeLinecap="round" strokeLinejoin="round">
           {/* Feet rest on the road; hips rest on the rear deck of the coupe. */}
           <ellipse cx="151" cy="79" rx="19" ry="2.5" fill="#09090b" opacity=".65"/>
-          <path d="M133 43L148 54L148 73" stroke="#777e87" strokeWidth="7.5"/>
-          <path d="M133 43L148 54L148 73" stroke="#252830" strokeWidth="6"/>
-          <path d="M145 72H151V75L155 76Q157 77 155 79H144Z" fill="#111319" stroke="#8d939d" strokeWidth=".7"/>
-          <path d="M135 43L155 51L160 73" stroke="#8b919b" strokeWidth="7.8"/>
-          <path d="M135 43L155 51L160 73" stroke="#343942" strokeWidth="6.3"/>
-          <path d="M157 72H163V75L167 76Q169 77 167 79H156Z" fill="#15171c" stroke="#a1a5ac" strokeWidth=".7"/>
-          <path d="M145 79H155M157 79H167" stroke="#c6c9ce" strokeWidth=".8"/>
+          <path d="M133 43L148 54L148 73" stroke="#52565c" strokeWidth="8.8"/>
+          <path d="M133 43L148 54L148 73" stroke="#101114" strokeWidth="7.5"/>
+          <path d="M145 72H151V75L155 76Q157 77 155 79H144Z" fill="#090a0c" stroke="#8d939d" strokeWidth=".7"/>
+          <path d="M135 43L155 51L160 73" stroke="#656970" strokeWidth="9"/>
+          <path d="M135 43L155 51L160 73" stroke="#191a1d" strokeWidth="7.7"/>
+          <path d="M157 72H163V75L167 76Q169 77 167 79H156Z" fill="#090a0c" stroke="#a1a5ac" strokeWidth=".7"/>
+          <path d="M145 79H155M157 79H167" stroke="#585b60" strokeWidth=".8"/>
           <g transform="translate(104 9)">
             {/* Support arm reaches back onto the trunk. */}
-            <path d="M22 20L16 29L13 34" stroke="#858b94" strokeWidth="6"/>
-            <path d="M22 20L16 29L13 34" stroke="#24272d" strokeWidth="4.9"/>
+            <path d="M16 29L13 34" stroke="#d3a486" strokeWidth="3.6"/>
+            <path d="M22 20L16 29" stroke="#858b94" strokeWidth="6"/>
+            <path d="M22 20L16 29" stroke="#f1f2f4" strokeWidth="4.9"/>
+            <path d="M13.9 27.6L18.1 30.5" stroke="#fff" strokeWidth="1.3"/>
             <path d="M13 34L10 34" stroke="#d3a486" strokeWidth="3.2"/>
-              <path d="M26.8 13.8L26.5 18.4Q30 21 33.6 17.9L32.4 13.5Z" fill="#c99e80" />
-              <path d="M25.5 17L30.1 18.8L34 16.8L36.9 33.4L22.8 33.4Z" fill="#22252c" stroke="#777e88" strokeWidth=".5" />
-              <path d="M25.7 16L21 17.9Q18.8 19 18.4 22.3L19.6 32.9L26.3 34.4L28.7 22.2Z" fill="#15171a" stroke="#969ba3" strokeWidth=".8" />
-              <path d="M33.2 16L37.4 17.7Q40 19.2 40 22.3L38.1 33.6L31.9 34.5L31 22.1Z" fill="#212428" stroke="#969ba3" strokeWidth=".8" />
-              <path d="M25.7 16L23 20.5L26 21.1L24.2 24.1L28.7 28.3L28.7 22.2Z" fill="#41454b" stroke="#a2a6ac" strokeWidth=".5" />
-              <path d="M33.2 16L35.7 20.3L33.3 21.2L35.2 24L31.6 27.5L31 22.1Z" fill="#44494f" stroke="#a2a6ac" strokeWidth=".5" />
-              <path d="M28.4 26.2L27.1 33.4M31.5 27.1L32.1 33.7" stroke="#aeb3bb" strokeWidth=".55" />
-              <path d="M21.6 28.8L25.3 27.3M34.6 27.3L37.4 28.5" stroke="#c1c4ca" strokeWidth=".75" />
-              <path d="M20 33L26.3 34.4M32 34.4L38 33.4" stroke="#666c74" strokeWidth="1.1" />
-              <circle cx="34.9" cy="22.4" r=".7" fill="#d71921" />
+              {/* Open-collar, tucked-in white dress shirt; tailored waist. */}
+              <path d="M26.8 13.8L26 19.2L30.7 24L34.2 18.5L32.4 13.5Z" fill="#d5a685" />
+              <path d="M25.8 16L21.5 17.8Q19 18.7 18.7 22L22.5 32.7L35.2 32.7L39 22Q39 19 36.5 17.8L33.5 16L30.6 23.1Z" fill="#fafafa" stroke="#a1a5ad" strokeWidth=".65" />
+              <path d="M20.2 20.5L23.5 23.7L25 32.5H22.6L19.7 23Z" fill="#d7dade" />
+              <path d="M36.5 21L38.3 23L35.1 32.6H33.3L35.2 25Z" fill="#d5d8dd" />
+              <path d="M25.8 16L30.6 23.1L25.4 21.2L23.9 18.2Z M33.5 16L30.6 23.1L34.8 21.1L35.5 18.2Z" fill="#fff" stroke="#adb0b7" strokeWidth=".45" />
+              <path d="M30.6 23.1V32.7" stroke="#b7bbc2" strokeWidth=".55" />
+              <path d="M25 26L25.8 29.8L25 32.3M34.3 26.5L33.5 30.5" stroke="#c7cbd0" strokeWidth=".55" />
+              {[25,28,31].map(y=><circle key={y} cx="31.1" cy={y} r=".35" fill="#8b9098" />)}
+              <path d="M22.5 32.7H35.2L35.4 35.5H22.3Z" fill="#101114" stroke="#5f6269" strokeWidth=".45" />
+              <path d="M22.8 33.3H34.9" stroke="#303238" strokeWidth=".65" />
+              <rect x="28.9" y="32.9" width="2.6" height="1.4" rx=".25" fill="#73767b" />
 
             {/* Relaxed front hand rests across his thigh. */}
-            <path d="M36 21L40 29L36 36" stroke="#90959f" strokeWidth="6.4"/>
-            <path d="M36 21L40 29L36 36" stroke="#26292f" strokeWidth="5.2"/>
+            <path d="M40 29L36 36" stroke="#e0b495" strokeWidth="3.8"/>
+            <path d="M36 21L40 29" stroke="#90959f" strokeWidth="6.4"/>
+            <path d="M36 21L40 29" stroke="#fafafa" strokeWidth="5.2"/>
+            <path d="M37.7 30.3L42.3 27.7" stroke="#fff" strokeWidth="1.3"/>
             <path d="M36 36L39 37" stroke="#e0b495" strokeWidth="3.4"/>
-              <g className="contact-hero-medals">
-                <path d="M25 16L29 26L34 16" stroke="#b92c37" strokeWidth="1.7" />
-                <path d="M27 16L32 27L35 16" stroke="#507bd0" strokeWidth="1.5" />
-                <circle cx="29" cy="26" r="2.1" fill="#ffc85b" stroke="#fff0ba" strokeWidth=".5" />
-                <circle cx="32" cy="27" r="2" fill="#d68a4a" stroke="#ffd6aa" strokeWidth=".5" />
-              </g>
               <g transform="translate(29 14) scale(1.12) translate(-29 -14)">
                 {/* Low tied hair behind the head, with individual loose strands. */}
                 <path d="M24.8 8.8Q18.3 8 18.4 13Q18 16 14.4 17Q20 18.3 23.4 14.8L26.5 11Z" fill="#131419" stroke="#65616a" strokeWidth=".55" />
