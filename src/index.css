@@ -510,7 +510,7 @@ section[data-slide="right"] { --slide-x: clamp(48px, 12vw, 150px); }
 .scroll-runner-track { position:fixed; inset:0; z-index:35; pointer-events:none; user-select:none; visibility:hidden; overflow:hidden; }
 .scroll-runner-track[data-active="true"] { visibility:visible; }
 .scroll-runner { position:absolute; top:0; left:0; width:var(--runner-size,108px); height:var(--runner-size,108px); transform-origin:var(--runner-pivot,50% 53%); transform:translate3d(var(--runner-x,0px),var(--runner-y,0px),0) scale(var(--runner-scale,1)); --runner-direction:1; --stride:.42s; will-change:transform; opacity:0; }
-.journey-car { position:absolute; top:0; left:0; width:var(--car-width,178px); transform:translate3d(var(--car-x,0px),var(--car-y,0px),0) rotate(var(--car-rotation,0deg)) scaleX(var(--car-squeeze,1)); transform-origin:50% 92%; opacity:var(--car-opacity,0); will-change:transform,opacity; }
+.journey-car { position:absolute; top:0; left:0; width:var(--car-width,188px); transform:translate3d(var(--car-x,0px),var(--car-y,0px),0) rotate(var(--car-rotation,0deg)) scaleX(var(--car-squeeze,1)); transform-origin:50% 92%; opacity:var(--car-opacity,0); will-change:transform,opacity; }
 .journey-car svg { display:block; width:100%; height:auto; overflow:visible; }
 .scroll-runner-track[data-drifting="true"] .journey-car-back { filter: drop-shadow(-10px 10px 10px rgba(0,0,0,.18)); }
 .journey-door { transform-origin:0 0; transform:scaleX(var(--door-scale,1)) skewY(var(--door-skew,0deg)); }
@@ -688,11 +688,11 @@ html.cinematic-busy { overscroll-behavior-y: none; }
   background: repeating-linear-gradient(90deg, transparent 0 38px, rgba(175,175,180,.32) 38px 94px, transparent 94px 124px);
 }
 #contact .contact-parked-scene {
-  position: absolute; bottom: 4%; right: clamp(24px, 13vw, 210px);
-  width: clamp(208px, 28vw, 390px); aspect-ratio: 180 / 84;
+  position: absolute; bottom: 3.5%; right: clamp(24px, 12vw, 200px);
+  width: clamp(238px, 31vw, 430px); aspect-ratio: 180 / 84;
 }
 #contact .contact-parked-coupe {
-  position: absolute; left: 0; top: 9.5238%; width: 80%; height: 90.4762%;
+  position: absolute; left: 0; top: 11%; width: 86%; height: 86%;
   --car-opacity: 1; --race-wheel-angle: 0deg; --door-scale: 1; --door-skew: 0deg;
   --front-wheel-width: 1; --front-tread-opacity: 0;
 }
@@ -701,15 +701,15 @@ html.cinematic-busy { overscroll-behavior-y: none; }
   will-change: auto;
 }
 #contact .contact-parked-coupe .journey-door { transform: none; }
-#contact .contact-resting-hero { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#contact .contact-resting-hero { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: translateX(0); }
 @media (max-width: 760px) {
   #contact .contact-red-moon { top: 7%; }
-  #contact .contact-parked-scene { right: 8%; width: clamp(208px, 62vw, 300px); bottom: 4%; }
+  #contact .contact-parked-scene { right: 6%; width: clamp(230px, 68vw, 320px); bottom: 3%; }
   #contact .contact-road { height: 21%; }
 }
 @media (max-height: 580px) and (min-width: 761px) {
   #contact .contact-red-moon { width: 70px; top: 5%; }
-  #contact .contact-parked-scene { width: 240px; bottom: 2%; }
+  #contact .contact-parked-scene { width: 280px; bottom: 2%; }
 }
 
 /* ===== PAGE 2: holographic activation; PAGE 3: two-handed forging ===== */
@@ -751,3 +751,55 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 @keyframes knowledge-card-in {from{opacity:0;transform:translateY(12px);box-shadow:0 0 20px #9c2439;} to{opacity:1;transform:none;box-shadow:none;}}
 @keyframes victory-card-in {from{opacity:0;transform:translateY(14px);box-shadow:0 0 24px #9e6e24;} to{opacity:1;transform:none;box-shadow:none;}}
 @media(prefers-reduced-motion:reduce){#education .cinematic-title > span,#achievements .cinematic-title > span{opacity:1!important;animation:none!important;} .portfolio-cinematic :is(#education,#achievements)[data-stunt-reveal="true"] .reveal{animation:none!important;}}
+
+
+/* v20: use the user-selected sports car image everywhere */
+.journey-car {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--car-width, 196px);
+  pointer-events: none;
+  user-select: none;
+  transform-origin: 50% 50%;
+}
+.journey-car-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .34));
+}
+.scroll-runner-track[data-active="true"] .journey-car {
+  transform: translate3d(var(--car-x, 0px), var(--car-y, 0px), 0)
+             rotate(calc(var(--car-rot, 0deg) + (var(--steer, 0) * -4deg)))
+             scaleX(var(--car-squeeze, 1));
+}
+#contact .contact-parked-coupe .journey-car {
+  width: 100%;
+  transform: translate3d(0,0,0) scale(1.02);
+}
+#contact .contact-parked-coupe .journey-car-sprite {
+  filter: drop-shadow(0 16px 24px rgba(0,0,0,.42));
+}
+
+/* v21: joint anchors are the actual sleeve roots; all poses share one palette. */
+.runner-figure .runner-arm.runner-back { transform-origin: 21.8px 20.1px; }
+.runner-figure .runner-arm.runner-front { transform-origin: 34.4px 21.1px; }
+.runner-figure .runner-arm, .runner-figure .two-hand-hammer, .runner-figure .hero-meditation-arms { stroke-linecap:round; stroke-linejoin:round; }
+
+.scroll-runner-track[data-prop="meditate"] .hero-ground-shadow { transform: translateY(-9px); }
+
+/* v22 — red reference coupe; continuous forward movement, no body pitch. */
+.scroll-runner-track[data-active="true"] .journey-car { transform:translate3d(var(--car-x,0px),var(--car-y,0px),0) scaleX(var(--car-squeeze,1)); transform-origin:50% 93.42%; }
+#contact .contact-parked-coupe { left:0;top:5.9%;width:86%;height:auto; }
+#contact .contact-parked-coupe .journey-car { transform:none; }
+.runner-figure .runner-arm.runner-back { transform-origin:21.8px 20.1px; }
+.runner-figure .runner-arm.runner-front { transform-origin:34.4px 21.1px; }
+.scroll-runner[data-running="true"] .runner-arm.runner-back { animation-name:runner-back-arm-natural; }
+.scroll-runner[data-running="true"] .runner-arm.runner-front { animation-name:runner-front-arm-natural; }
+@keyframes runner-back-arm-natural { 0%,100% { transform:rotate(-28deg); } 50% {transform:rotate(40deg);} }
+@keyframes runner-front-arm-natural { 0%,100% { transform:rotate(27deg); } 50% {transform:rotate(-38deg);} }
+
+/* Both arms use opposite swing arcs already, so no extra half-cycle delay. */
+.scroll-runner[data-running="true"] .runner-arm.runner-back { animation-delay:0s; }
