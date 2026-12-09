@@ -1154,7 +1154,7 @@ const pages = [
   ["education", "Education"], ["achievements", "Achievements"], ["contact", "Contact"],
 ];
 
-function PageNavigation() {
+function useActivePage() {
   const [active, setActive] = useState("home");
   useEffect(() => {
     let frame = 0;
@@ -1187,6 +1187,10 @@ function PageNavigation() {
     };
   }, []);
 
+  return active;
+}
+
+function PageNavigation({ active }) {
   return (
     <nav className="page-navigation" aria-label="Portfolio pages">
       <span className="page-number">{String(pages.findIndex(([id]) => id === active) + 1).padStart(2, "0")}</span>
@@ -1301,11 +1305,12 @@ function ContactFinale() {
 function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const activePage = useActivePage();
   const [ringRef, ringIn] = useInView(0.4);
 
   useEffect(() => {
     const handleEsc = (e) => {
-      if (e.key === "Escape") setSelectedProject(null);
+      if (e.key === "Escape") { setSelectedProject(null); setMenuOpen(false); }
     };
     window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
@@ -1316,28 +1321,25 @@ function App() {
       {/* Animated particle background */}
       <ParticleBackground />
       <ScrollProgress />
-      <PageNavigation />
+      <PageNavigation active={activePage} />
       <ScrollRunner />
 
       {/* NAVBAR */}
-      <nav className="navbar">
+      <nav className="navbar" aria-label="Main navigation">
         <div className="nav-container">
-          <h2 className="logo">Preetham B</h2>
-
-          <div className={`nav-links ${menuOpen ? "active" : ""}`}>
-            <a href="#home" onClick={() => setMenuOpen(false)}>Home</a>
-            <a href="#skills" onClick={() => setMenuOpen(false)}>Skills</a>
-            <a href="#projects" onClick={() => setMenuOpen(false)}>Projects</a>
-            <a href="#education" onClick={() => setMenuOpen(false)}>Education</a>
-            <a href="#achievements" onClick={() => setMenuOpen(false)}>Achievements</a>
-            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          <a href="#home" className="logo" aria-label="Preetham B, home" onClick={() => setMenuOpen(false)}>Preetham B</a>
+          <div id="main-nav-links" className={`nav-links ${menuOpen ? "active" : ""}`}
+            style={{ "--active-tab": Math.max(0, pages.findIndex(([id]) => id === activePage)) }}>
+            <span className="nav-active-pill" aria-hidden="true" />
+            {pages.map(([id, label]) => (
+              <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}
+                className={activePage === id ? "is-current" : ""}
+                aria-current={activePage === id ? "location" : undefined}>{label}</a>
+            ))}
           </div>
-
-          <button
-            className="menu-btn"
-            aria-label="Toggle menu"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
+          <button className="menu-btn" aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-controls="main-nav-links" aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(open => !open)}>
             {menuOpen ? <FaTimes /> : <FaBars />}
           </button>
         </div>
