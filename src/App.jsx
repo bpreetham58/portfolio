@@ -9,6 +9,7 @@ import {
   FaReact,
   FaNodeJs,
   FaDocker,
+  FaLinux,
   FaAws,
   FaGitAlt,
   FaBars,
@@ -199,7 +200,7 @@ const skills = [
     ],
   },
   {
-    title: "Database & Tools",
+    title: "Databases & Tools",
     items: [
       { name: "MongoDB", icon: <SiMongodb /> },
       { name: "MySQL", icon: <SiMysql /> },
@@ -207,6 +208,7 @@ const skills = [
       { name: "Docker", icon: <FaDocker /> },
       { name: "AWS", icon: <FaAws /> },
       { name: "Postman", icon: <SiPostman /> },
+      { name: "Linux", icon: <FaLinux /> },
     ],
   },
   {
@@ -1180,7 +1182,6 @@ function SkillsExplorer() {
   return (
     <>
       <Reveal className="skills-toolbar" delay={70}>
-        <p className="skills-hint">Select a category to explore its technologies.</p>
         <span className="skills-summary">{skills.length} categories <i /> {total} skills</span>
       </Reveal>
       <div className="skills-grid">

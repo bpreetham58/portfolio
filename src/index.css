@@ -408,8 +408,7 @@ section[data-slide="right"] { --slide-x: clamp(48px, 12vw, 150px); }
   pointer-events: none; z-index: 0 !important; opacity: .5;
 }
 .skills-section .section-title { margin-bottom: 10px; }
-.skills-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
-.skills-hint { font-size: .88rem; color: var(--muted); }
+.skills-toolbar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
 .skills-summary { display: inline-flex; gap: 9px; align-items: center; font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
 .skills-summary i, .skill-details-label i { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
 .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 12px; }
