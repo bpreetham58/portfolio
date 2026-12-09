@@ -851,3 +851,33 @@ html.cinematic-busy { overscroll-behavior-y: none; }
   #contact .contact-buttons .contact-neon-link,#contact .contact-neon-link::after,#contact .contact-link-arrow { transition:none; }
   #contact .contact-buttons .contact-neon-link:is(:hover,:focus-visible) { transform:none; }
 }
+
+
+/* ===== PAGE 5 — hackathon workstation only ===== */
+.app > #achievements {position:relative;isolation:isolate;}
+#achievements > .cinematic-title,#achievements > .scene-content {position:relative;z-index:2;}
+#achievements .achievement-workstation {position:absolute;left:calc((100% - 100vw)/2 + 4vw);bottom:17px;width:clamp(170px,22vw,310px);max-height:26%;z-index:0;pointer-events:none;user-select:none;}
+#achievements .achievement-workstation svg {display:block;width:100%;height:auto;max-height:inherit;overflow:visible;}
+#achievements .workstation-steam {animation:ws36-steam 3.5s ease-in-out infinite;}
+#achievements .workstation-cursor {animation:ws36-blink 1.3s steps(2,start) infinite;}
+@keyframes ws36-steam {0%{opacity:0;transform:translateY(3px);}40%{opacity:.52;}100%{opacity:0;transform:translateY(-6px);}}
+@keyframes ws36-blink {50%{opacity:0;}}
+@media(max-width:760px){#achievements .achievement-workstation{left:14px;bottom:10px;width:clamp(140px,43vw,210px);max-height:20%;}}
+@media(max-height:600px){#achievements .achievement-workstation{width:145px;bottom:5px;max-height:20%;}}
+@media(prefers-reduced-motion:reduce){#achievements .workstation-steam,#achievements .workstation-cursor{animation:none;}}
+
+/* ===== PAGE 5: hero walks to the existing workstation and sits ===== */
+.scroll-runner[data-walking="true"] { --stride:.75s; }
+.scroll-runner[data-walking="true"] .runner-speed { opacity:0; }
+.scroll-runner[data-walking="true"] .runner-torso { transform:rotate(4deg); }
+.scroll-runner[data-walking="true"] .runner-bob { animation-name:ws37-walk-bob; }
+.scroll-runner[data-walking="true"] .runner-leg { animation-name:ws37-walk-leg; }
+.scroll-runner[data-walking="true"] .runner-shin { animation-name:ws37-walk-knee; }
+.scroll-runner[data-walking="true"] .runner-arm.runner-back,
+.scroll-runner[data-walking="true"] .runner-arm.runner-front { animation-name:ws37-walk-arm; }
+.scroll-runner[data-walking="true"] .runner-arm.runner-back { animation-delay:calc(var(--stride) / -2); }
+.scroll-runner[data-chair-seated="true"] .hero-ground-shadow { opacity:0; }
+@keyframes ws37-walk-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-.65px)}}
+@keyframes ws37-walk-leg {0%,100%{transform:rotate(-23deg)}50%{transform:rotate(23deg)}}
+@keyframes ws37-walk-knee {0%,100%{transform:rotate(5deg)}50%{transform:rotate(24deg)}}
+@keyframes ws37-walk-arm {0%,100%{transform:rotate(17deg)}50%{transform:rotate(-17deg)}}
