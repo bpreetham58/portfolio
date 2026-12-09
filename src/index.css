@@ -968,3 +968,84 @@ html.cinematic-busy { overscroll-behavior-y: none; }
   #education .edu-card h3 {font-size:1.08rem;}
   #education > .cinematic-title {margin-bottom:52px;}
 }
+
+
+/* ===== PAGE 1 ONLY — enlarged metallic map + monochrome portrait ===== */
+#home .home-world-map {
+  position: absolute; z-index: 1;
+  left: clamp(6px, .4vw, 12px); top: var(--map-top, 80px);
+  width: var(--map-width, 0px); visibility: var(--map-visibility, hidden);
+  pointer-events: none; user-select: none;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.5));
+  animation: homeMapAppear .95s .35s both ease-out;
+}
+#home .home-world-map svg { display:block; width:100%; height:auto; overflow:visible; }
+#home .home-map-route { animation: homeMapRoute 11s linear infinite; }
+#home .home-map-pulse { transform-box:fill-box; transform-origin:center; animation: homeMapPulse 3.4s ease-out infinite; }
+#home .home-world-map[data-active="false"] :is(.home-map-pulse,.home-map-route) { animation-play-state:paused; }
+#home .home-mono-portrait { z-index: 2; }
+#home .home-mono-portrait canvas { filter:none; }
+@keyframes homeMapAppear { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@keyframes homeMapRoute { to { stroke-dashoffset:-44; } }
+@keyframes homeMapPulse { 0% { opacity:.7; transform:scale(.65); } 80%,100% { opacity:0; transform:scale(1.85); } }
+/* Hide the decoration where the central portrait needs all available space. */
+@media (max-width: 1050px), (max-height: 560px) { #home .home-world-map { display:none; } }
+@media (prefers-reduced-motion:reduce) { #home .home-world-map, #home .home-map-route, #home .home-map-pulse { animation:none; } }
+
+/* Page 1: full-bleed, fine crimson particle field, behind all foreground objects. */
+/* One continuous canvas behind the navbar and Home: no hard background seam. */
+.app > .home-ambient-particles {
+  position:absolute; top:0; left:0; width:100%; height:100svh; display:block;
+  z-index:0; background:var(--bg); pointer-events:none; user-select:none;
+}
+.app > #home { background:transparent; z-index:1; }
+/* Remove the dark drop shadow below the glass capsule on Home only. */
+.navbar[data-home="true"] .nav-container {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.065);
+}
+
+
+/* ===== PAGE 1 — personal introduction and restrained typography ===== */
+#home .hero-meta {color:#b2b2b2;font-weight:500;letter-spacing:.19em;}
+#home .hero-left :is(.primary-btn,.secondary-btn) {font-weight:600;}
+.navbar[data-home="true"] .nav-links a:not(.is-current) {color:#c8c5c8;}
+#home .hero-left {order:3;margin-top:28px;}
+#home .home-introduction {
+  position:relative; z-index:3; order:2; width:min(440px,calc(100% - 48px));
+  margin:24px auto 0; text-align:center; color:#f1f1f1;
+}
+#home .home-intro-label {color:#aaa;font-size:.68rem;letter-spacing:.21em;font-weight:500;text-transform:uppercase;margin-bottom:12px;}
+#home .home-intro-heading {font-family:var(--sans);font-size:clamp(1.6rem,3.2vw,2.65rem);font-weight:600;line-height:1.04;letter-spacing:-.045em;}
+#home .home-intro-heading > span {display:inline-block;margin:0 .11em;}
+#home .home-intro-dot {color:var(--red);}
+#home .home-intro-rule {width:35px;height:2px;background:var(--red);margin:15px auto;}
+#home .home-introduction p {color:#bcbcbc;font-size:clamp(.83rem,1.12vw,.98rem);line-height:1.65;}
+#home .home-intro-label,#home .home-intro-heading > span,#home .home-intro-rule,#home .home-introduction p {animation:homeIntroReveal .65s both var(--ease);}
+#home .home-intro-label {animation-delay:.45s;}
+#home .home-intro-heading > span:nth-child(1) {animation-delay:.55s;}
+#home .home-intro-heading > span:nth-child(2) {animation-delay:.66s;}
+#home .home-intro-heading > span:nth-child(3) {animation-delay:.77s;}
+#home .home-intro-rule {animation-delay:.88s;}
+#home .home-introduction p {animation-delay:.98s;}
+#home .home-introduction[data-active="false"] * {animation-play-state:paused;}
+@keyframes homeIntroReveal {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1250px) and (min-height:700px) {
+  #home .home-introduction {position:absolute;left:var(--intro-left,auto);top:var(--intro-top,auto);width:var(--intro-width,0px);margin:0;text-align:left;}
+  #home .home-intro-heading > span {display:block;margin:0;}
+  #home .home-intro-rule {margin:15px 0;}
+  #home .hero-left {margin-top:34px;}
+}
+@media(max-width:760px) {
+  #home .home-introduction {margin-top:18px;}
+  #home .home-intro-label {margin-bottom:8px;}
+  #home .home-intro-rule {margin:10px auto;}
+  #home .hero-left {margin-top:20px;}
+}
+@media(min-width:1250px) and (min-height:700px) and (max-height:779px) {
+  #home .home-intro-heading {font-size:1.85rem;}
+  #home .home-intro-label {margin-bottom:8px;}
+  #home .home-intro-rule {margin:10px 0;}
+  #home .home-introduction p {font-size:.875rem;line-height:1.5;}
+}
+@media(prefers-reduced-motion:reduce) {#home .home-introduction * {animation:none!important;}}
+
