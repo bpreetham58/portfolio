@@ -1231,58 +1231,61 @@ function ContactFinale() {
       <div className="finale-shooting-star"/>
       <div className="contact-road"><div className="contact-road-divider"/></div>
       <div className="finale-sidewalk"/>
-      <svg className="finale-contact-corner" viewBox="0 0 285 290" fill="none">
+      <svg className="finale-campus" viewBox="0 0 540 340" fill="none">
         <defs>
-          <linearGradient id="booth-enamel"><stop stopColor="#6c1721"/><stop offset=".2" stopColor="#b63842"/><stop offset=".58" stopColor="#8e2330"/><stop offset="1" stopColor="#4b111e"/></linearGradient>
-          <linearGradient id="booth-side"><stop stopColor="#631823"/><stop offset="1" stopColor="#28141c"/></linearGradient>
-          <linearGradient id="booth-glass" x2="0" y2="1"><stop stopColor="#d6ad8c" stopOpacity=".72"/><stop offset=".45" stopColor="#906a59" stopOpacity=".38"/><stop offset="1" stopColor="#3b2930" stopOpacity=".85"/></linearGradient>
-          <linearGradient id="mail-enamel"><stop stopColor="#47121d"/><stop offset=".24" stopColor="#94232e"/><stop offset=".43" stopColor="#bc3d48"/><stop offset=".74" stopColor="#6e1b27"/><stop offset="1" stopColor="#36131d"/></linearGradient>
-          <radialGradient id="booth-pool"><stop stopColor="#e26b58" stopOpacity=".33"/><stop offset="1" stopColor="#bf293b" stopOpacity="0"/></radialGradient>
-          <radialGradient id="booth-halo"><stop stopColor="#db7667" stopOpacity=".15"/><stop offset="1" stopColor="#db7667" stopOpacity="0"/></radialGradient>
+          <linearGradient id="campus-glass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#353943"/><stop offset=".42" stopColor="#191c25"/><stop offset="1" stopColor="#101116"/></linearGradient>
+          <linearGradient id="campus-side" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#20212b"/><stop offset="1" stopColor="#101116"/></linearGradient>
+          <linearGradient id="campus-lit" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#c9ad95" stopOpacity=".8"/><stop offset=".22" stopColor="#806d66" stopOpacity=".8"/><stop offset="1" stopColor="#302a30"/></linearGradient>
+          <linearGradient id="campus-lobby" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e5c9ae" stopOpacity=".68"/><stop offset=".28" stopColor="#8a6d64"/><stop offset="1" stopColor="#2c242a"/></linearGradient>
+          <linearGradient id="campus-metal" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#50505a"/><stop offset=".35" stopColor="#292a31"/><stop offset="1" stopColor="#14151b"/></linearGradient>
+          <radialGradient id="campus-reflection"><stop stopColor="#cbb09c" stopOpacity=".23"/><stop offset="1" stopColor="#bd766d" stopOpacity="0"/></radialGradient>
+          <radialGradient id="campus-red-reflection"><stop stopColor="#e2404d" stopOpacity=".2"/><stop offset="1" stopColor="#b52038" stopOpacity="0"/></radialGradient>
         </defs>
-        <ellipse cx="127" cy="261" rx="122" ry="21" fill="url(#booth-pool)"/>
-        <ellipse className="booth-warm-glow" cx="90" cy="124" rx="90" ry="135" fill="url(#booth-halo)"/>
-        <ellipse cx="84" cy="263" rx="68" ry="7" fill="#09090d" opacity=".7"/>
-        {/* Enamel telephone kiosk with a softly illuminated interior. */}
-        <path d="M31 59L127 59 148 74V251L127 260H31Z" fill="url(#booth-enamel)" stroke="#82313a" strokeWidth=".8"/>
-        <path d="M127 59L148 74V251L127 260Z" fill="url(#booth-side)"/>
-        <path d="M25 60V48Q31 22 78 20Q119 21 131 47L150 60V73L128 68H25Z" fill="url(#booth-enamel)" stroke="#ae4f51" strokeWidth="1"/>
-        <path d="M35 46Q47 27 78 27Q110 27 120 46" stroke="#dd8278" strokeOpacity=".55" strokeWidth="1.2"/>
-        <path d="M25 48H130L150 60H143L129 55H25Z" fill="#64212b"/>
-        <path d="M33 59H124V80H33Z" fill="#371923" stroke="#cf8074" strokeWidth=".9"/>
-        <rect x="37" y="63" width="83" height="13" rx="1" fill="#e7c6a4"/>
-        <text x="78.5" y="72.7" fill="#47232a" textAnchor="middle" fontFamily="Georgia,serif" fontWeight="bold" fontSize="7.9" letterSpacing=".65">TELEPHONE</text>
-        <path d="M132 66L144 73V86L132 80Z" fill="#a27c64" opacity=".7"/>
-        <rect x="40" y="88" width="76" height="127" rx="1.5" fill="#39272c" stroke="#43141e" strokeWidth="2"/>
-        <rect x="43" y="91" width="70" height="120" fill="url(#booth-glass)"/>
-        <path d="M132 91L143 97V209L132 214Z" fill="url(#booth-glass)" stroke="#481c24" strokeWidth="1.2"/>
-        <path d="M45 94L73 94 45 147ZM86 94H107L72 169H65Z" fill="#f5d5b5" opacity=".09"/>
-        <rect x="80" y="120" width="25" height="46" rx="2" fill="#29242a" stroke="#aa9080" strokeWidth=".8"/>
-        <rect x="85" y="125" width="15" height="9" fill="#6d5c56"/><path d="M86 139H99M86 144H99M86 149H99M90 137V151M95 137V151" stroke="#b8a79b" strokeWidth=".9"/>
-        <path d="M78 125Q73 122 72 127L73 151Q74 156 78 153L80 147 76 144V133L80 130Z" fill="#18171c" stroke="#6a5a56" strokeWidth=".75"/>
-        <path d="M74 153Q70 179 88 178Q100 179 99 165" stroke="#27212a" strokeWidth="1.8" strokeLinecap="round"/>
-        <path d="M65 90V213M91 90V213M42 119H114M42 150H114M42 181H114" stroke="#75202a" strokeWidth="3.8"/>
-        <path d="M65 90V213M91 90V213M42 119H114M42 150H114M42 181H114" stroke="#c3585c" strokeWidth=".75"/>
-        <path d="M132 122L143 127M132 152L143 157M132 182L143 187" stroke="#6e2630" strokeWidth="2"/>
-        <rect x="38" y="220" width="80" height="31" rx="1.4" fill="#7d202d" stroke="#b44b53" strokeWidth="1"/>
-        <rect x="44" y="225" width="68" height="21" rx="1" fill="#541821" stroke="#963842" strokeWidth=".7"/>
-        <path d="M118 171V181" stroke="#c2a38d" strokeWidth="2.4" strokeLinecap="round"/>
-        <path d="M30 255H128L148 247V255L128 265H27V258Z" fill="#341b25" stroke="#69313a" strokeWidth=".8"/>
-        <path d="M33 82V253M124 82V253" stroke="#de776c" strokeOpacity=".46" strokeWidth=".8"/>
-        {/* A smaller red post box, in the same enamel palette. */}
-        <ellipse cx="204" cy="261" rx="34" ry="6" fill="#09090d" opacity=".7"/>
-        <path d="M182 183H225V254Q203 264 182 254Z" fill="url(#mail-enamel)" stroke="#a3484c" strokeWidth=".7"/>
-        <path d="M179 183Q179 173 203 171Q228 173 228 183V188Q203 194 179 188Z" fill="url(#mail-enamel)" stroke="#c06660" strokeWidth=".9"/>
-        <ellipse cx="203.5" cy="182" rx="24" ry="4" fill="#bc5558" opacity=".35"/>
-        <rect x="188" y="196" width="31" height="6" rx="1.2" fill="#20151d" stroke="#c36a65" strokeWidth=".65"/>
-        <rect x="191" y="208" width="25" height="27" rx="1" fill="#74212d" stroke="#a9454b" strokeWidth=".7"/>
-        <rect x="194" y="211" width="19" height="10" rx=".7" fill="#d7b494"/>
-        <text x="203.5" y="218" textAnchor="middle" fontFamily="Arial,sans-serif" fontWeight="bold" fontSize="5.9" fill="#51272c">POST</text>
-        <path d="M210 227H214" stroke="#d0a291" strokeWidth="1.4" strokeLinecap="round"/>
-        <path d="M182 247Q203 253 225 247V256Q203 264 182 256Z" fill="#49202a"/>
-        <g className="mail-arrival" transform="translate(203.5 198)">
-          <g className="mail-envelope"><rect x="-10" y="-6" width="20" height="12" rx="1.2" fill="#e8d5c1" stroke="#b96e69" strokeWidth=".7"/><path d="M-9 -5L0 1 9 -5M-9 5L-3 0M9 5L3 0" stroke="#8e4a4c" strokeWidth=".7"/></g>
-        </g>
+        {/* Recessed second office wing, drawn behind the main facade. */}
+        <path d="M255 144L355 126 506 165V304H255Z" fill="#17181e" stroke="#31323a"/>
+        <path d="M355 126L506 165V304H355Z" fill="url(#campus-side)"/>
+        <path d="M251 142L355 122 511 162V169L355 131 251 150Z" fill="url(#campus-metal)"/>
+        {Array.from({length:4},(_,r)=>Array.from({length:6},(_,c)=>{
+          const x=363+c*23, y=147+c*5.8+r*35, lit=(r*5+c*3)%7===2;
+          return <g key={`wing-${r}-${c}`}><path d={`M${x} ${y}l19 4.8v24l-19 -4.8z`} fill={lit?'url(#campus-lit)':'#252833'} stroke="#45434b" strokeWidth=".6"/>{lit&&<path d={`M${x+2} ${y+3}l15 3.8`} stroke="#f4dcc2" strokeOpacity=".65"/>}</g>;
+        }))}
+        <path d="M355 131V304M355 194L506 227M355 262L506 287" stroke="#16171e" strokeWidth="4"/>
+        {/* Main curtain-wall block with floor-by-floor interior details. */}
+        <path d="M17 58L300 58 360 93V302H17Z" fill="#17191f" stroke="#3b3b46"/>
+        <path d="M300 58L360 93V302H300Z" fill="url(#campus-side)"/>
+        <path d="M17 58H300V302H17Z" fill="url(#campus-glass)"/>
+        {Array.from({length:5},(_,r)=>Array.from({length:9},(_,c)=>{
+          const x=25+c*30, y=73+r*35, lit=(c*7+r*3)%11<4;
+          return <g key={`front-${r}-${c}`}><rect x={x} y={y} width="27" height="29" fill={lit?'url(#campus-lit)':'url(#campus-glass)'} stroke="#4a4b55" strokeWidth=".55"/>
+            {lit?<><path d={`M${x+2} ${y+3}h23`} stroke="#f2ddc2" strokeWidth="1.2" opacity=".8"/><path d={`M${x+3} ${y+23}h21m-18 0v5m14 -5v5`} stroke="#342c31" strokeWidth="1.4"/><rect x={x+8} y={y+17} width="8" height="5" rx=".5" fill="#39383e"/><path d={`M${x+9} ${y+18}h6`} stroke="#8a9da4" strokeWidth=".7"/></>:<path d={`M${x+2} ${y+2}h16l-16 16z`} fill="#b5bdcb" opacity=".035"/>}
+            <path d={`M${x+18} ${y+1}v27`} stroke="#10131b" strokeWidth=".7" opacity=".5"/>
+          </g>;
+        }))}
+        {Array.from({length:5},(_,r)=>Array.from({length:2},(_,c)=>{
+          const x=309+c*24,y=80+c*14+r*35;
+          return <path key={`side-${r}-${c}`} d={`M${x} ${y}l20 11.5v28l-20 -11.5z`} fill={(r+c*3)%5===1?'url(#campus-lit)':'#242631'} stroke="#484751" strokeWidth=".6"/>;
+        }))}
+        <path d="M17 66H300L360 101M17 104H300L360 139M17 139H300L360 174M17 174H300L360 209M17 209H300L360 244M17 244H300L360 279" stroke="#111218" strokeWidth="4.4"/>
+        <path d="M17 66H300L360 101M17 104H300L360 139M17 139H300L360 174M17 174H300L360 209M17 209H300L360 244" stroke="#66616b" strokeWidth=".65" opacity=".55"/>
+        <path d="M15 50H301L366 88V99L300 62H15Z" fill="url(#campus-metal)" stroke="#46434e" strokeWidth=".9"/>
+        <path d="M17 60H300L360 95" stroke="#c63c49" strokeWidth="1.5" opacity=".8"/>
+        <path d="M17 65H300L360 100" stroke="#f36b70" strokeWidth=".55" opacity=".52"/>
+        {/* Ground-floor lobby and cantilevered entrance canopy. */}
+        <rect x="18" y="245" width="282" height="57" fill="url(#campus-lobby)" stroke="#575058"/>
+        <path d="M24 255H294" stroke="#f0d3b5" strokeWidth="2" opacity=".7"/>
+        <path d="M25 284H100M206 284H295" stroke="#3b3034" strokeWidth="5"/>
+        {Array.from({length:8},(_,i)=><path key={i} d={`M${25+i*38} 247V302`} stroke="#26252c" strokeWidth="3"/>)}
+        <rect x="116" y="253" width="76" height="49" fill="#37313a" stroke="#8d827d" strokeWidth="1.1"/>
+        <path d="M154 254V302M118 258H190" stroke="#a49a94" strokeWidth="1.2"/>
+        <path d="M148 276V285M160 276V285" stroke="#d0b7a6" strokeWidth="1.8"/>
+        <path d="M21 244H300L337 259H52Z" fill="url(#campus-metal)" stroke="#57535d" strokeWidth=".8"/>
+        <path d="M52 259H337V264H52Z" fill="#14151b"/>
+        <path className="campus-entry-light" d="M59 264H330" stroke="#cf4a57" strokeWidth="1.8"/>
+        <path d="M57 264V304M326 264V304" stroke="#43414b" strokeWidth="4"/>
+        <path d="M17 302H360L385 310H5Z" fill="#333139" stroke="#4b444c" strokeWidth=".7"/>
+        <path d="M7 310H386L403 316H0Z" fill="#25252d"/>
+        <ellipse cx="171" cy="322" rx="152" ry="15" fill="url(#campus-reflection)"/>
+        <ellipse cx="193" cy="322" rx="132" ry="10" fill="url(#campus-red-reflection)"/>
       </svg>
       <div className="contact-parked-scene">
         <svg className="finale-car-and-hero" viewBox="0 0 180 84" fill="none">

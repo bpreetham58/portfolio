@@ -769,7 +769,7 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 /* Both arms use opposite swing arcs already, so no extra half-cycle delay. */
 .scroll-runner[data-running="true"] .runner-arm.runner-back { animation-delay:0s; }
 
-/* ===== PAGE 6 — VINTAGE CONTACT CORNER ===== */
+/* ===== PAGE 6 — MODERN TECH CAMPUS ===== */
 .app > #contact {position:relative;max-width:none;isolation:isolate;overflow:hidden;min-height:max(calc(100vh - var(--nav-h)),440px);min-height:max(calc(100svh - var(--nav-h)),440px);}
 #contact > .section-title,#contact > .contact-buttons {position:relative;z-index:2;}
 #contact > .section-title {text-shadow:0 3px 24px #0c090e;}
@@ -787,19 +787,16 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 #contact .contact-road-divider {position:absolute;left:0;right:0;top:79%;height:1px;background:repeating-linear-gradient(90deg,transparent 0 48px,#aaa3a32b 48px 112px,transparent 112px 150px);}
 #contact .finale-sidewalk {position:absolute;bottom:19%;left:0;width:100%;height:3.4%;background:linear-gradient(180deg,#27252b,#1e1d23 75%,#111217 76%,#19191f);border-top:1px solid #3c373e;}
 #contact .finale-sidewalk::before {content:"";position:absolute;inset:0 0 26%;background:repeating-linear-gradient(90deg,transparent 0 119px,#14141980 119px 120px);}
-#contact .finale-contact-corner {position:absolute;left:clamp(20px,7vw,110px);bottom:19.2%;width:clamp(190px,20vw,270px);height:auto;overflow:visible;}
-#contact .booth-warm-glow {animation:booth-warm-pulse 6s ease-in-out infinite;}
-@keyframes booth-warm-pulse {0%,100%{opacity:.7;}50%{opacity:1;}}
-#contact .mail-envelope {opacity:0;}
-#contact:has(.contact-neon-link[href^="mailto:"]:is(:hover,:focus-visible)) .mail-envelope {animation:mail-delivery 1.3s ease-in-out both;}
-@keyframes mail-delivery {0%{opacity:0;transform:translate(-12px,-44px) rotate(-15deg);}20%{opacity:1;}70%{opacity:1;transform:translate(0,-6px) rotate(0);}100%{opacity:0;transform:translate(0,3px) scaleY(.15);}}
+#contact .finale-campus {position:absolute;left:clamp(-35px,1vw,24px);bottom:16.8%;width:clamp(300px,35vw,510px);height:auto;overflow:visible;filter:drop-shadow(0 8px 14px #05050970);}
+#contact .campus-entry-light {animation:campus-entry-breathe 6s ease-in-out infinite;filter:drop-shadow(0 0 3px #e34552);}
+@keyframes campus-entry-breathe {0%,100%{opacity:.7;}50%{opacity:1;}}
 #contact .contact-parked-scene {position:absolute;right:clamp(24px,10vw,155px);bottom:4.5%;width:clamp(210px,25vw,340px);aspect-ratio:180/84;}
 #contact .finale-car-and-hero {display:block;width:100%;height:100%;overflow:visible;}
 #contact .contact-bubbles {position:absolute;inset:0;overflow:hidden;}
 #contact .contact-bubble {position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;border:1px solid #e8dbe635;background:radial-gradient(circle at 28% 25%,#ffffff42 0 9%,#e5a5b210 22%,transparent 60%);box-shadow:inset 0 0 4px #ffffff12;animation:contact-bubble-float var(--dur) ease-in-out var(--delay) infinite;}
 @keyframes contact-bubble-float {0%,100%{transform:translate(0,9px) scale(.95);opacity:.4;}50%{transform:translate(10px,-20px) scale(1.03);opacity:.78;}}
-@media(max-width:760px){#contact .contact-red-moon{right:8%;top:6%;width:clamp(80px,23vw,112px);}#contact .contact-road{height:17%;}#contact .finale-sidewalk{bottom:17%;height:3%;}#contact .finale-contact-corner{width:clamp(108px,33vw,175px);left:3%;bottom:17%;}#contact .contact-parked-scene{width:clamp(190px,58vw,260px);right:5%;bottom:3.5%;}}
-@media(max-height:580px) and (min-width:761px){#contact .contact-red-moon{width:84px;top:4%;}#contact .contact-parked-scene{width:230px;bottom:3%;}#contact .finale-contact-corner{width:145px;}}
+@media(max-width:760px){#contact .contact-red-moon{right:8%;top:6%;width:clamp(80px,23vw,112px);}#contact .contact-road{height:17%;}#contact .finale-sidewalk{bottom:17%;height:3%;}#contact .finale-campus{width:clamp(190px,51vw,325px);left:-4%;bottom:15%;}#contact .contact-parked-scene{width:clamp(190px,58vw,260px);right:5%;bottom:3.5%;}}
+@media(max-height:580px) and (min-width:761px){#contact .contact-red-moon{width:84px;top:4%;}#contact .contact-parked-scene{width:230px;bottom:3%;}#contact .finale-campus{width:clamp(250px,30vw,380px);bottom:16.8%;}}
 @media(prefers-reduced-motion:reduce){#contact .contact-finale *{animation:none!important;}#contact .contact-bubble{opacity:.55;}#contact .finale-shooting-star{display:none;}}
 
 
