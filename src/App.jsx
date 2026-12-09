@@ -418,7 +418,7 @@ function ScrollRunner() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const titles = sections.map(s => s.querySelector('.cinematic-title'));
     const bodies = sections.map(s => s.querySelector('.scene-content'));
-    const lengths = [0, 4300, 2550, 2850, 2800, 0];
+    const lengths = [0, 5550, 3500, 2850, 2800, 0];
     const effects = ['', 'crash', 'hammer', 'fire', 'medal'];
     let raf = 0, settleTimer = 0, active = 0, phase = null, current = null;
     let queued = null, gesture = null, lastWheel = -Infinity, disposed = false;
@@ -447,13 +447,15 @@ function ScrollRunner() {
     const setStage = (i, stage) => {
       if (!bodies[i]) return;
       sections[i].dataset.sceneStage = stage;
+      if (stage === 'pending') delete sections[i].dataset.stuntReveal;
+      if (stage === 'revealing') sections[i].dataset.stuntReveal = 'true';
       bodies[i].inert = stage !== 'ready';
     };
     const clearEffect = i => { if (titles[i]) delete titles[i].dataset.impact; };
     const impact = i => { if (titles[i] && !titles[i].dataset.impact) titles[i].dataset.impact = effects[i]; };
     const schedule = () => { if (!raf && !disposed) raf = requestAnimationFrame(frame); };
     const lock = on => { root.classList.toggle('cinematic-busy', on); };
-    const resetFx = () => { track.dataset.fx = 'none'; track.dataset.prop = 'none'; track.dataset.medalFlight = 'false'; track.dataset.drifting = 'false'; };
+    const resetFx = () => { track.dataset.fx = 'none'; track.dataset.prop = 'none'; track.dataset.medalFlight = 'false'; track.dataset.drifting = 'false'; track.dataset.hologram = 'false'; };
     const hide = () => { track.dataset.active = 'false'; runner.dataset.running = 'false'; resetFx(); };
     const geometry = () => {
       const w = root.clientWidth, h = window.innerHeight, nav = navHeight(), mobile = w < 760;
@@ -495,6 +497,57 @@ function ScrollRunner() {
       v.direction = -1; v.x = hx - g.size * 36 / 64; v.y = hy - g.size * 34 / 64;
       return v;
     };
+    // All prop geometry uses the same 64-unit hero rig, including the mirrored view.
+    const rotatePoint = (p, pivot, degrees) => {
+      const a = degrees * Math.PI / 180, x = p.x - pivot.x, y = p.y - pivot.y;
+      return { x: pivot.x + x*Math.cos(a)-y*Math.sin(a), y: pivot.y + x*Math.sin(a)+y*Math.cos(a) };
+    };
+    const hammerReady = { x: 36, y: 25, angle: -38 };
+    const hammerUp = { x: 30, y: 7, angle: -28 };
+    const hammerHit = { x: 43, y: 26, angle: 105 };
+    const hammerRest = { x: 32, y: 24, angle: -30 };
+    const mixHammer = (a,b,k) => ({x:mix(a.x,b.x,k), y:mix(a.y,b.y,k), angle:mix(a.angle,b.angle,k)});
+    const hammerPoint = (h, distance) => ({x:h.x+Math.sin(h.angle*Math.PI/180)*distance, y:h.y-Math.cos(h.angle*Math.PI/180)*distance});
+    const hammerRig = runner.querySelector('.two-hand-hammer');
+    const holo = track.querySelector('.scene-hologram');
+    const holoNodes = [...holo.querySelectorAll('.holo-node')];
+    const drawHammer = h => {
+      const front = hammerPoint(h, 4), back = hammerPoint(h, -5);
+      const arm = (shoulder, grip, bend) => {
+        const elbow = {x:mix(shoulder.x,grip.x,.48)+bend, y:mix(shoulder.y,grip.y,.48)+5};
+        return `M${shoulder.x} ${shoulder.y}L${elbow.x} ${elbow.y}L${grip.x} ${grip.y}`;
+      };
+      for (const [name, shoulder, grip, bend] of [['back',{x:25,y:20},back,-4],['front',{x:35,y:21},front,5]]) {
+        const d = arm(shoulder,grip,bend);
+        hammerRig.querySelectorAll(`.hammer-${name}-arm`).forEach(p=>p.setAttribute('d',d));
+        const hand = hammerRig.querySelector(`.hammer-${name}-hand`);
+        hand.setAttribute('cx',grip.x); hand.setAttribute('cy',grip.y);
+      }
+      hammerRig.querySelector('.hammer-shaft').setAttribute('transform',`translate(${h.x} ${h.y}) rotate(${h.angle})`);
+    };
+    const holoFrame = (v,g,age) => {
+      const alpha = part(age,0,.16)*(1-part(age,.78,1));
+      track.dataset.hologram = String(age>=0 && age<1);
+      holo.setAttribute('viewBox',`0 0 ${g.w} ${g.h}`);
+      holo.style.opacity = String(alpha);
+      const hand = rotatePoint(rotatePoint({x:48,y:36},{x:30,y:22},v.angles[5]),{x:28,y:34},v.angles[6]);
+      const origin = {x:v.x+g.size*(v.direction<0?64-hand.x:hand.x)/64,y:v.y+g.size*hand.y/64};
+      const hub = holo.querySelector('.holo-hub');
+      hub.setAttribute('transform',`translate(${origin.x} ${origin.y-27}) scale(${part(age,0,.22)})`);
+      if (!phase.holoTargets) phase.holoTargets = [...sections[1].querySelectorAll('.skill-card')].map(card => {
+        const r=card.getBoundingClientRect(), transform=getComputedStyle(card).transform;
+        const m=transform==='none' ? {m41:0,m42:0} : new DOMMatrixReadOnly(transform);
+        return {x:r.left+r.width/2-m.m41,y:r.top+r.height/2-m.m42};
+      });
+      holoNodes.forEach((node,j)=>{
+        const target=phase.holoTargets[j]; if(!target)return;
+        const k=part(age,.15+j*.045,.68+j*.045);
+        const x=mix(origin.x,target.x,k), y=mix(origin.y-27,target.y,k);
+        const line=node.querySelector('path'); line.setAttribute('d',`M${origin.x} ${origin.y-27}L${origin.x} ${y}H${x}`);
+        const chip=node.querySelector('g'); chip.setAttribute('transform',`translate(${x} ${y}) scale(${mix(.25,1,k)})`);
+        node.style.opacity=String(part(age,.12+j*.045,.32+j*.045));
+      });
+    };
     const draw = (v, g) => {
       track.dataset.active = 'true';
       px('--runner-size', g.size); px('--car-width', g.cw);
@@ -513,6 +566,7 @@ function ScrollRunner() {
       runner.style.opacity = String(v.opacity); runner.style.setProperty('--runner-direction', v.direction);
       runner.dataset.running = String(v.running);
       ['back-leg','front-leg','back-knee','front-knee','back-arm','front-arm','torso'].forEach((k, i) => runner.style.setProperty(`--pose-${k}`, `${v.angles[i]}deg`));
+      if (v.prop === 'hammer') drawHammer(v.hammer || hammerRest);
       track.dataset.prop = v.prop; track.dataset.wearingMedal = String(v.medal); track.dataset.drifting = String(!!v.drifting);
       current = { x: v.x, y: v.y };
     };
@@ -595,57 +649,55 @@ function ScrollRunner() {
           }
           if (elapsed > 3260) {
             const from = { x: v.x, y: v.y };
-            travel(v, from, g.park, (elapsed - 3260) / 850);
-            const depart = part(elapsed, 3530, 4190);
-            v.carOpacity = 1 - depart; v.carX = cx + g.cw * depart;
-            v.carY = cy; v.wheel -= 500 * depart;
+            const center = {x:clamp(g.w*.50-g.size*.5,0,g.w-g.size), y:g.park.y};
+            const depart = part(elapsed,3530,4190);
+            v.carOpacity = 1-depart; v.carX = cx+g.cw*depart; v.carY=cy; v.wheel-=500*depart;
+            if(elapsed<3940) travel(v,from,center,(elapsed-3260)/680);
+            else if(elapsed<4780) {
+              v.x=center.x; v.y=center.y; v.direction=-1; v.prop='holo';
+              v.angles=[...neutral]; v.angles[5]=mix(-8,-95,part(elapsed,3940,4120));
+              holoFrame(v,g,(elapsed-4020)/760);
+              if(elapsed>=4580 && sections[1].dataset.sceneStage==='playing') setStage(1,'revealing');
+            } else {
+              if(sections[1].dataset.sceneStage==='playing') setStage(1,'revealing');
+              travel(v,center,g.park,(elapsed-4780)/680);
+            }
           }
         }
       } else {
         // Hand props are attached to the existing articulated SVG arm.
         const action = i === 2 ? { x: 7, y: 17 } : i === 3 ? { x: 9, y: 15 } : { x: 34, y: 26 };
-        const at = i === 4
+        let at = i === 4
           ? { x: clamp(t.x + g.size * .32, 0, g.w - g.size), y: clamp(t.y + g.size * .10, g.nav + 1, g.h - g.size) }
           : { x: clamp(t.x - g.size * action.x / 64, 0, g.w - g.size), y: clamp(t.y - g.size * action.y / 64, g.nav + 1, g.h - g.size) };
+        if (i === 2) {
+          const point=rotatePoint(hammerPoint(hammerHit,29),{x:28,y:34},12);
+          // The hammer head, not the hero's origin, lands on the actual title.
+          at={x:t.x-(64-point.x)*g.size/64,y:t.y-point.y*g.size/64};
+        }
         if (elapsed < 720) travel(v, phase.from || g.park, at, elapsed / 720);
         else { v.x = at.x; v.y = at.y; v.direction = -1; }
         if (i === 2) {
-          v.prop = elapsed >= 620 && elapsed < 1900 ? 'hammer' : 'none';
-          if (elapsed >= 720 && elapsed < 1900) {
-            if (elapsed < 1180) {
-              const u = part(elapsed, 720, 1180);
-              v.angles = [...crouch];
-              v.angles[0] = mix(-26, -44, u);
-              v.angles[1] = mix(-14, 24, u);
-              v.angles[2] = mix(52, 76, u);
-              v.angles[3] = mix(35, 74, u);
-              v.angles[4] = mix(23, 82, u);
-              v.angles[5] = mix(-22, -148, u);
-              v.angles[6] = mix(28, 34, u);
-            } else if (elapsed < 1470) {
-              const u = part(elapsed, 1180, 1470);
-              v.angles = [...neutral];
-              v.angles[0] = mix(-44, 8, u);
-              v.angles[1] = mix(24, -34, u);
-              v.angles[2] = mix(76, 12, u);
-              v.angles[3] = mix(74, 94, u);
-              v.angles[4] = mix(82, -12, u);
-              v.angles[5] = mix(-148, 72, u);
-              v.angles[6] = mix(34, -18, u);
+          const planted=[-19,19,12,12,0,0,0];
+          const raised=[-23,23,22,20,0,0,-10];
+          const slammed=[-32,26,55,43,0,0,12];
+          const recover=[-12,12,8,8,0,0,0];
+          if(elapsed>=720) {
+            v.prop='hammer'; v.hammer=hammerReady;
+            if(elapsed<1300) {
+              const k=part(elapsed,720,1300); v.angles=blend(planted,raised,k); v.hammer=mixHammer(hammerReady,hammerUp,k);
+            } else if(elapsed<1580) {
+              const k=clamp((elapsed-1300)/280)**2; v.angles=blend(raised,slammed,k); v.hammer=mixHammer(hammerUp,hammerHit,k);
+            } else if(elapsed<2150) {
+              const k=part(elapsed,1730,2150); v.angles=blend(slammed,recover,k); v.hammer=mixHammer(hammerHit,hammerRest,k);
             } else {
-              const u = part(elapsed, 1470, 1900);
-              v.angles = [...neutral];
-              v.angles[0] = mix(8, 0, u);
-              v.angles[1] = mix(-34, -9, u);
-              v.angles[2] = mix(12, 0, u);
-              v.angles[3] = mix(94, 0, u);
-              v.angles[4] = mix(-12, 12, u);
-              v.angles[5] = mix(72, -8, u);
-              v.angles[6] = mix(-18, 0, u);
+              travel(v,at,g.park,(elapsed-2150)/800); v.hammer=hammerRest;
             }
           }
-          if (elapsed >= 1360) { impact(i); sparks('hammer', {x: at.x + g.size * 3 / 64, y: at.y + g.size * 13 / 64}, (elapsed - 1360) / 520); }
-          if (elapsed >= 1900) travel(v, at, g.park, (elapsed - 1900) / 560);
+          if(elapsed>=1580) {
+            impact(i); sparks('hammer',t,(elapsed-1580)/740);
+          }
+          if(elapsed>=1910 && sections[2].dataset.sceneStage==='playing') setStage(2,'revealing');
         } else if (i === 3) {
           // A small torch touches the heading, then a brief flame fades away.
           v.prop = elapsed >= 720 && elapsed < 1900 ? 'torch' : 'none';
@@ -676,7 +728,7 @@ function ScrollRunner() {
     const finish = () => {
       phase = null; lock(false); resetFx();
       if (active === 0 || active === 5 || reduced.matches) hide();
-      else draw(base(geometry()), geometry());
+      else { const g=geometry(), v=base(g); if(active===2){v.prop='hammer';v.hammer=hammerRest;} draw(v,g); }
       if (queued !== null) { const n = queued; queued = null; go(n); }
     };
     const go = next => {
@@ -690,7 +742,7 @@ function ScrollRunner() {
       raf = 0;
       if (disposed || reduced.matches) return;
       const g = geometry();
-      if (!phase) { if (active > 0 && active < 5) draw(base(g), g); else hide(); return; }
+      if (!phase) { if (active > 0 && active < 5) {const v=base(g);if(active===2){v.prop='hammer';v.hammer=hammerRest;}draw(v,g);} else hide(); return; }
       const elapsed = now - phase.start;
       if (phase.kind === 'scroll') {
         const q = clamp(elapsed / 380); scroll(mix(phase.y, topOf(phase.next), ease(q)));
@@ -766,7 +818,7 @@ function ScrollRunner() {
       settleTimer = setTimeout(() => { const p = pageAt(); if (p !== active) go(p); }, 110);
     };
     const onResize = () => {
-      if (phase?.kind === 'scene') { scroll(topOf(active)); phase.pin = window.scrollY; phase.target = titleTarget(active, geometry()); }
+      if (phase?.kind === 'scene') { scroll(topOf(active)); phase.pin = window.scrollY; phase.target = titleTarget(active, geometry()); phase.holoTargets = null; }
       schedule();
     };
     const configure = () => {
@@ -857,14 +909,9 @@ function ScrollRunner() {
                 <path d="M35.4 21.4L41.9 27.3" stroke="#666c75" strokeWidth=".8" />
                 <path d="M44 32.9L47 34.2" stroke="#b9bdc5" strokeWidth=".8" />
                 <path d="M45.6 34.8L47.2 37" stroke="#e0b495" strokeWidth="3.5" />
-                <g className="hero-hammer">
-                  <path d="M45.5 39.5L64 15.5" stroke="#131313" strokeWidth="6.2" />
-                  <path d="M45.5 39.5L64 15.5" stroke="#b37a45" strokeWidth="3.5" />
-                  <path d="M45.5 39.5L49.7 34.2" stroke="#25262a" strokeWidth="5.2" />
-                  <path d="M55 8.5L73 19.5L67.5 29.5L49.5 18.8Z" fill="#7f8793" stroke="#edf1f5" strokeWidth=".95" />
-                  <path d="M54.8 11L70.5 20.5" stroke="#f8f8f8" strokeWidth="1.2" />
-                  <path d="M49.5 18.8L67.5 29.5L64.7 32.2L46.7 21.7Z" fill="#2f333a" />
-                  <path d="M64.2 11.5L69.8 14.8" stroke="#2a2d32" strokeWidth="2.2" strokeLinecap="round" />
+                <g className="hero-holo-device">
+                  <rect x="43.5" y="32.5" width="9" height="6" rx="1.2" fill="#29262b" stroke="#ef525b" strokeWidth=".8" />
+                  <path d="M45 34h6m-4 2h3" stroke="#ff7c85" strokeWidth=".65" />
                 </g>
                 <g className="hero-torch">
                   <path d="M46 38L57 27" stroke="#101114" strokeWidth="4.5" />
@@ -875,6 +922,22 @@ function ScrollRunner() {
                     <path d="M60 24Q57 21 61 18L63 14Q66 20 62 24Z" fill="#ffdd55" />
                   </g>
                 </g>
+              </g>
+              <g className="two-hand-hammer">
+                <path className="hammer-back-arm" stroke="#8c919a" strokeWidth="6.5" />
+                <path className="hammer-back-arm" stroke="#25282d" strokeWidth="5" />
+                <path className="hammer-front-arm" stroke="#9da3ac" strokeWidth="7" />
+                <path className="hammer-front-arm" stroke="#292c32" strokeWidth="5.5" />
+                <g className="hammer-shaft">
+                  <path d="M0 10V-29" stroke="#111" strokeWidth="4.7" />
+                  <path d="M0 10V-29" stroke="#b37a45" strokeWidth="2.8" />
+                  <path d="M0 10V1" stroke="#444951" strokeWidth="3.5" />
+                  <rect x="-10" y="-35" width="20" height="12" rx="1.5" fill="#747d88" stroke="#d7dce2" strokeWidth=".9" />
+                  <path d="M-9 -33H9M-9 -25H9" stroke="#c2c9d0" strokeWidth="1.1" />
+                  <path d="M-7 -35V-23M7 -35V-23" stroke="#343941" strokeWidth="1.5" />
+                </g>
+                <circle className="hammer-back-hand" r="2.25" fill="#c69b7d" stroke="#805e4e" strokeWidth=".4" />
+                <circle className="hammer-front-hand" r="2.5" fill="#dfb18e" stroke="#805e4e" strokeWidth=".4" />
               </g>
               <g className="hero-worn-medals">
                 <path d="M25 16L29 26L34 16" stroke="#b92c37" strokeWidth="1.7" />
@@ -908,6 +971,21 @@ function ScrollRunner() {
         </svg>
       </div>
       <RunnerCar foreground />
+      <svg className="scene-hologram" aria-hidden="true">
+        <g className="holo-hub">
+          <circle r="23" fill="#270c12" fillOpacity=".8" stroke="#e83b48" strokeDasharray="5 4" />
+          <circle r="17" fill="none" stroke="#fa6973" strokeWidth=".8" />
+          <path d="M-8 -5L-13 0L-8 5M8 -5L13 0L8 5M3 -10L-3 10" stroke="#ff7780" strokeWidth="1.5" fill="none" />
+        </g>
+        {['Languages','Frontend','Backend','Databases & Tools','AI','Coursework'].map((label,j)=>(
+          <g className="holo-node" key={label}>
+            <path stroke="#ee4050" strokeWidth="1.1" strokeDasharray="4 4" fill="none" />
+            <g><rect x="-57" y="-15" width="114" height="30" rx="5" fill="#201014" stroke="#f4515e" />
+              <text y="4" textAnchor="middle" fill="#ffe1e3" fontSize="10" fontFamily="system-ui">{label}</text>
+            </g>
+          </g>
+        ))}
+      </svg>
       <div className="scene-impact-fx">
         <svg viewBox="-65 -65 130 130" aria-hidden="true">
           <circle className="impact-ring" r="19" fill="none" stroke="#fff3bb" strokeWidth="1.7" />
@@ -977,7 +1055,7 @@ function SkillCard({ skill, index, open, onToggle }) {
   const triggerId = `skill-trigger-${index}`;
   return (
     <Reveal
-      delay={(index % 3) * 95}
+      delay={index * 75}
       className={`glass-card skill-card ${skill.ai ? "ai-card" : ""} ${open ? "open" : ""}`}
     >
       <button
@@ -1246,7 +1324,7 @@ function App() {
           {projects.map((project, i) => (
             <Reveal
               key={project.id}
-              delay={(i % 2) * 150}
+              delay={i * 180}
               className="glass-card project-card"
               onClick={() => setSelectedProject(project)}
             >
