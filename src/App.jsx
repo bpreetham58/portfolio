@@ -342,7 +342,7 @@ function Snow() {
 }
 
 /* ---------- single runner: seated exit, run, seated entry ---------- */
-function RunnerCar({ foreground = false }) {
+function RunnerCar({ foreground = false, idPrefix = "sport" }) {
   return (
     <div className={`journey-car ${foreground ? "journey-car-front" : "journey-car-back"}`}>
       <svg viewBox="0 0 144 76" xmlns="http://www.w3.org/2000/svg" fill="none">
@@ -351,25 +351,25 @@ function RunnerCar({ foreground = false }) {
             <path d="M48 56H90L94 62H45Z" fill="#111216" stroke="#717782" strokeWidth=".8" />
             <g transform="translate(89 20)">
               <g className="journey-door">
-                <path d="M0 0H-24Q-31 3-40 20V35L-34 39H0Z" fill="url(#sport-door)" stroke="#a9afb9" strokeWidth="1" />
+                <path d="M0 0H-24Q-31 3-40 20V35L-34 39H0Z" fill={`url(#${idPrefix}-door)`} stroke="#a9afb9" strokeWidth="1" />
                 <path d="M-3 3H-23Q-29 5-35 18H-3Z" fill="#202c37" stroke="#657987" strokeWidth=".7" />
                 <path d="M-32 5L-9 16H-16L-35 8Z" fill="#dce9f4" opacity=".26" />
                 <path d="M-39 30L0 26V29L-39 33Z" fill="#e22c37" />
                 <path d="M-9 22h6" stroke="#d8dde5" strokeWidth="1.3" strokeLinecap="round" />
               </g>
             </g>
-            <defs><linearGradient id="sport-door" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#666e7a"/><stop offset=".55" stopColor="#333943"/><stop offset="1" stopColor="#101217"/></linearGradient></defs>
+            <defs><linearGradient id={`${idPrefix}-door`} x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#666e7a"/><stop offset=".55" stopColor="#333943"/><stop offset="1" stopColor="#101217"/></linearGradient></defs>
           </>
         ) : (
           <>
             <defs>
-              <linearGradient id="sport-paint" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#a8b0bc"/><stop offset=".3" stopColor="#545d69"/><stop offset=".58" stopColor="#282e37"/><stop offset="1" stopColor="#101217"/></linearGradient>
-              <linearGradient id="sport-glass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#7490a0"/><stop offset=".45" stopColor="#273642"/><stop offset="1" stopColor="#13191f"/></linearGradient>
+              <linearGradient id={`${idPrefix}-paint`} x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#a8b0bc"/><stop offset=".3" stopColor="#545d69"/><stop offset=".58" stopColor="#282e37"/><stop offset="1" stopColor="#101217"/></linearGradient>
+              <linearGradient id={`${idPrefix}-glass`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#7490a0"/><stop offset=".45" stopColor="#273642"/><stop offset="1" stopColor="#13191f"/></linearGradient>
             </defs>
             <ellipse cx="73" cy="69" rx="65" ry="4" fill="#000" opacity=".5" />
             {/* Compact mid-engine coupe: low nose, sculpted fenders, ducktail. */}
-            <path d="M4 51Q6 44 18 40L35 34L48 19Q57 13 68 13H83Q95 13 106 29L117 35L130 36L139 31L137 43Q141 46 140 56L134 62H9L4 58Z" fill="url(#sport-paint)" stroke="#c2c9d2" strokeWidth="1" />
-            <path d="M38 34L50 21Q58 16 68 16H83Q95 17 104 30L108 34Z" fill="url(#sport-glass)" stroke="#9ba7b4" strokeWidth=".8" />
+            <path d="M4 51Q6 44 18 40L35 34L48 19Q57 13 68 13H83Q95 13 106 29L117 35L130 36L139 31L137 43Q141 46 140 56L134 62H9L4 58Z" fill={`url(#${idPrefix}-paint)`} stroke="#c2c9d2" strokeWidth="1" />
+            <path d="M38 34L50 21Q58 16 68 16H83Q95 17 104 30L108 34Z" fill={`url(#${idPrefix}-glass)`} stroke="#9ba7b4" strokeWidth=".8" />
             <path d="M43 32L55 19L63 17L56 32Z" fill="#a5b8c9" opacity=".4" />
             <path d="M91 18L104 31H97Z" fill="#7894a5" opacity=".55" />
             <path d="M5 47Q25 37 48 36M93 37Q116 32 135 39" stroke="#aeb6c1" strokeWidth="1.1" />
@@ -668,21 +668,6 @@ function ScrollRunner() {
       }
       draw(v, g);
     };
-    const entryFrame = (elapsed, g) => {
-      const v = base(g), cx = g.car.x, cy = g.car.y;
-      v.carX = cx + g.cw * (1 - part(elapsed, 0, 390)); v.carY = cy;
-      v.carOpacity = part(elapsed, 0, 390); v.door = part(elapsed, 320, 640) * (1 - part(elapsed, 1440, 1630));
-      v.wheel = -360 * part(elapsed, 0, 390);
-      if (elapsed < 640) {
-        const end = exitPose({...v}, g, cx, cy, 1);
-        travel(v, phase.from || g.park, end, elapsed / 640);
-      } else {
-        exitPose(v, g, cx, cy, 1 - part(elapsed, 640, 1440));
-        v.opacity = 1 - part(elapsed, 1370, 1510);
-      }
-      if (elapsed >= 1630) { v.carX = cx + (g.cw + g.w - cx) * part(elapsed, 1630, 2210); v.carOpacity = 1 - part(elapsed, 2030, 2210); v.wheel += 720 * part(elapsed, 1630, 2210); }
-      draw(v, g);
-    };
     const startScroll = (next, now) => {
       if (next >= 1 && next <= 4) { setStage(next, 'pending'); clearEffect(next); }
       phase = { kind: 'scroll', next, start: now, y: window.scrollY, from: current };
@@ -699,9 +684,7 @@ function ScrollRunner() {
       if (phase || next === active) return;
       clearTimeout(settleTimer);
       if (reduced.matches) { active = next; scroll(topOf(next)); setStage(next, 'ready'); hide(); return; }
-      if (next === 5 && active >= 1 && active <= 4) {
-        phase = {kind: 'entry', next, start: performance.now(), from: current, pin: window.scrollY}; lock(true); schedule();
-      } else startScroll(next, performance.now());
+      startScroll(next, performance.now());
     };
     function frame(now) {
       raf = 0;
@@ -723,9 +706,6 @@ function ScrollRunner() {
       } else if (phase.kind === 'scene') {
         sceneFrame(active, elapsed, g);
         if (elapsed >= lengths[active]) { setStage(active, 'ready'); finish(); return; }
-      } else if (phase.kind === 'entry') {
-        entryFrame(elapsed, g);
-        if (elapsed >= 2240) { hide(); startScroll(5, now); }
       }
       schedule();
     }
@@ -1089,6 +1069,97 @@ function PageNavigation() {
 
 /* ---------- app ---------- */
 
+/* Page 6 only: the original particles remain behind this decorative scene. */
+function ContactFinale() {
+  return (
+    <div className="contact-finale" aria-hidden="true">
+      <div className="contact-red-moon">
+        <svg viewBox="0 0 120 120" fill="none">
+          <defs>
+            <radialGradient id="contact-moon-color" cx=".34" cy=".27" r=".82">
+              <stop stopColor="#e4504e"/><stop offset=".53" stopColor="#bb252e"/><stop offset="1" stopColor="#5a101c"/>
+            </radialGradient>
+            <clipPath id="contact-moon-disc"><circle cx="60" cy="60" r="55"/></clipPath>
+          </defs>
+          <circle cx="60" cy="60" r="55" fill="url(#contact-moon-color)" stroke="#f16662" strokeWidth=".65"/>
+          <g clipPath="url(#contact-moon-disc)" fill="#661521" opacity=".27">
+            <path d="M12 38Q32 18 43 32T64 48Q68 62 43 61T25 80Q9 70 12 38Z"/>
+            <path d="M75 8Q65 24 81 35T105 49Q113 26 96 14Z"/>
+            <path d="M69 79Q80 62 96 76T108 107L80 120Q66 104 69 79Z"/>
+            <circle cx="48" cy="89" r="9"/><circle cx="77" cy="55" r="6"/><circle cx="31" cy="25" r="5"/>
+          </g>
+        </svg>
+      </div>
+      <div className="contact-road"><div className="contact-road-divider"/></div>
+      <div className="contact-parked-scene">
+        <div className="contact-parked-coupe">
+          <RunnerCar idPrefix="contact-sport"/>
+          <RunnerCar idPrefix="contact-sport" foreground/>
+        </div>
+        <svg className="contact-resting-hero" viewBox="0 0 180 84" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          {/* Feet rest on the road; hips rest on the rear deck of the coupe. */}
+          <ellipse cx="151" cy="79" rx="19" ry="2.5" fill="#09090b" opacity=".65"/>
+          <path d="M133 43L148 54L148 73" stroke="#777e87" strokeWidth="7.5"/>
+          <path d="M133 43L148 54L148 73" stroke="#252830" strokeWidth="6"/>
+          <path d="M145 72H151V75L155 76Q157 77 155 79H144Z" fill="#111319" stroke="#8d939d" strokeWidth=".7"/>
+          <path d="M135 43L155 51L160 73" stroke="#8b919b" strokeWidth="7.8"/>
+          <path d="M135 43L155 51L160 73" stroke="#343942" strokeWidth="6.3"/>
+          <path d="M157 72H163V75L167 76Q169 77 167 79H156Z" fill="#15171c" stroke="#a1a5ac" strokeWidth=".7"/>
+          <path d="M145 79H155M157 79H167" stroke="#c6c9ce" strokeWidth=".8"/>
+          <g transform="translate(104 9)">
+            {/* Support arm reaches back onto the trunk. */}
+            <path d="M22 20L16 29L13 34" stroke="#858b94" strokeWidth="6"/>
+            <path d="M22 20L16 29L13 34" stroke="#24272d" strokeWidth="4.9"/>
+            <path d="M13 34L10 34" stroke="#d3a486" strokeWidth="3.2"/>
+              <path d="M26.8 13.8L26.5 18.4Q30 21 33.6 17.9L32.4 13.5Z" fill="#c99e80" />
+              <path d="M25.5 17L30.1 18.8L34 16.8L36.9 33.4L22.8 33.4Z" fill="#22252c" stroke="#777e88" strokeWidth=".5" />
+              <path d="M25.7 16L21 17.9Q18.8 19 18.4 22.3L19.6 32.9L26.3 34.4L28.7 22.2Z" fill="#15171a" stroke="#969ba3" strokeWidth=".8" />
+              <path d="M33.2 16L37.4 17.7Q40 19.2 40 22.3L38.1 33.6L31.9 34.5L31 22.1Z" fill="#212428" stroke="#969ba3" strokeWidth=".8" />
+              <path d="M25.7 16L23 20.5L26 21.1L24.2 24.1L28.7 28.3L28.7 22.2Z" fill="#41454b" stroke="#a2a6ac" strokeWidth=".5" />
+              <path d="M33.2 16L35.7 20.3L33.3 21.2L35.2 24L31.6 27.5L31 22.1Z" fill="#44494f" stroke="#a2a6ac" strokeWidth=".5" />
+              <path d="M28.4 26.2L27.1 33.4M31.5 27.1L32.1 33.7" stroke="#aeb3bb" strokeWidth=".55" />
+              <path d="M21.6 28.8L25.3 27.3M34.6 27.3L37.4 28.5" stroke="#c1c4ca" strokeWidth=".75" />
+              <path d="M20 33L26.3 34.4M32 34.4L38 33.4" stroke="#666c74" strokeWidth="1.1" />
+              <circle cx="34.9" cy="22.4" r=".7" fill="#d71921" />
+
+            {/* Relaxed front hand rests across his thigh. */}
+            <path d="M36 21L40 29L36 36" stroke="#90959f" strokeWidth="6.4"/>
+            <path d="M36 21L40 29L36 36" stroke="#26292f" strokeWidth="5.2"/>
+            <path d="M36 36L39 37" stroke="#e0b495" strokeWidth="3.4"/>
+              <g className="contact-hero-medals">
+                <path d="M25 16L29 26L34 16" stroke="#b92c37" strokeWidth="1.7" />
+                <path d="M27 16L32 27L35 16" stroke="#507bd0" strokeWidth="1.5" />
+                <circle cx="29" cy="26" r="2.1" fill="#ffc85b" stroke="#fff0ba" strokeWidth=".5" />
+                <circle cx="32" cy="27" r="2" fill="#d68a4a" stroke="#ffd6aa" strokeWidth=".5" />
+              </g>
+              <g transform="translate(29 14) scale(1.12) translate(-29 -14)">
+                {/* Low tied hair behind the head, with individual loose strands. */}
+                <path d="M24.8 8.8Q18.3 8 18.4 13Q18 16 14.4 17Q20 18.3 23.4 14.8L26.5 11Z" fill="#131419" stroke="#65616a" strokeWidth=".55" />
+                <path d="M24.9 11Q20.2 10.1 20.6 13.6L17.9 16" stroke="#68646d" strokeWidth=".55" />
+                <path d="M23.5 10.9L25.3 12" stroke="#a6a2aa" strokeWidth="1" />
+                {/* Angular profile, exposed eye and short beard. */}
+                <path d="M24.8 5.6Q30.3 2.5 34.7 6.1L35.5 9.5L38 11.3L35.8 12.3L35.4 14.2L33 16.8L28.2 15.4L25.5 12.7L23.8 9.5Z" fill="#e7b48e" stroke="#95664f" strokeWidth=".55" />
+                <path d="M26.2 11.5L28.3 14.7L33 16.8L35.4 14.2L33.5 15L30.2 14.7Z" fill="#ae785d" />
+                <path d="M30.6 8.7Q32.8 7.6 35 8.7" stroke="#32241f" strokeWidth=".85" />
+                <path d="M30.8 9.6L35.3 9L33.7 11L31.7 10.8Z" fill="#faf0d9" stroke="#51372c" strokeWidth=".45" />
+                <ellipse cx="33.5" cy="9.8" rx=".85" ry="1" fill="#d9a13d" />
+                <path d="M33.6 9.2v1.2" stroke="#30231c" strokeWidth=".6" />
+                <path d="M32.1 13.1Q34.1 12.4 35.1 13.2M32.5 14.3L34.4 14" stroke="#4d342c" strokeWidth=".65" />
+                <path d="M28.3 14.1L29.4 15.5L32.7 17L34.4 15.1L32.2 15.7L30.5 14.8Z" fill="#3b2926" />
+                {/* Layered, windswept black hair based on the uploaded hero. */}
+                <path d="M24.5 11.5Q20.8 8.3 22.5 4.7Q24.1 1 28.3 1.7Q33.1 -1 36.3 2.6L38.7 4.1L35.9 4.4L39.1 6.3Q35.6 6.7 32.6 4.9Q30.4 7.7 29.8 11.1L27.7 8.2Q25.5 10 26.5 13.3Z" fill="#15151a" stroke="#77737b" strokeWidth=".5" />
+                <path d="M23.5 6.7Q24.7 2.5 30.5 2.5M25.4 5.2Q30.8 1.2 35.7 3.9M31 3Q33.8 3.2 36.9 5.5" stroke="#77717b" strokeWidth=".48" />
+                <path d="M29.9 5.7Q27.8 9.1 28.4 12.3M25 7.3Q23.7 10 25.2 12.4" stroke="#56515c" strokeWidth=".55" />
+                <path d="M25.6 10.4Q23.8 9.1 24 11.3Q24.4 13 26.1 12.4" fill="#d29c79" stroke="#94664e" strokeWidth=".45" />
+              </g>
+
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1256,6 +1327,7 @@ function App() {
 
       {/* CONTACT */}
       <section id="contact" className="contact" data-slide="left">
+        <ContactFinale />
         <Reveal as="h2" className="section-title">Let's Connect</Reveal>
 
         <Reveal className="contact-buttons" delay={150}>

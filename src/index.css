@@ -659,3 +659,56 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 /* Show the front tire yaw in side view without pitching the car or lifting it. */
 .front-wheel-steer { transform-box: view-box; transform-origin: 0 0; transform: translateX(var(--front-wheel-shift, 0px)) scaleX(var(--front-wheel-width, 1)); }
 .front-tire-tread { opacity: var(--front-tread-opacity, 0); }
+
+
+/* ===== PAGE 6 ONLY: parked coupe, resting hero, red moon and road ===== */
+/* No new page background: the original ParticleBackground stays visible. */
+.app > #contact {
+  position: relative;
+  max-width: none;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(calc(100vh - var(--nav-h)), 440px);
+  min-height: max(calc(100svh - var(--nav-h)), 440px);
+}
+#contact > .section-title, #contact > .contact-buttons { position: relative; z-index: 2; }
+#contact .contact-finale { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+#contact .contact-red-moon {
+  position: absolute; left: 50%; top: 8%; transform: translateX(-50%);
+  width: clamp(70px, 11vw, 128px); aspect-ratio: 1;
+  filter: drop-shadow(0 0 19px rgba(216,25,33,.27));
+}
+#contact .contact-red-moon svg { display: block; width: 100%; height: 100%; }
+#contact .contact-road {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
+  background: linear-gradient(180deg, rgba(38,38,42,.78), rgba(16,16,18,.96));
+  border-top: 1px solid #424146; box-shadow: 0 -8px 25px rgba(0,0,0,.18);
+}
+#contact .contact-road-divider {
+  position: absolute; top: 71%; left: 0; right: 0; height: 2px;
+  background: repeating-linear-gradient(90deg, transparent 0 38px, rgba(175,175,180,.32) 38px 94px, transparent 94px 124px);
+}
+#contact .contact-parked-scene {
+  position: absolute; bottom: 4%; right: clamp(24px, 13vw, 210px);
+  width: clamp(208px, 28vw, 390px); aspect-ratio: 180 / 84;
+}
+#contact .contact-parked-coupe {
+  position: absolute; left: 0; top: 9.5238%; width: 80%; height: 90.4762%;
+  --car-opacity: 1; --race-wheel-angle: 0deg; --door-scale: 1; --door-skew: 0deg;
+  --front-wheel-width: 1; --front-tread-opacity: 0;
+}
+#contact .contact-parked-coupe .journey-car {
+  position: absolute; inset: 0 auto auto 0; width: 100%; transform: none; opacity: 1;
+  will-change: auto;
+}
+#contact .contact-parked-coupe .journey-door { transform: none; }
+#contact .contact-resting-hero { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+@media (max-width: 760px) {
+  #contact .contact-red-moon { top: 7%; }
+  #contact .contact-parked-scene { right: 8%; width: clamp(208px, 62vw, 300px); bottom: 4%; }
+  #contact .contact-road { height: 21%; }
+}
+@media (max-height: 580px) and (min-width: 761px) {
+  #contact .contact-red-moon { width: 70px; top: 5%; }
+  #contact .contact-parked-scene { width: 240px; bottom: 2%; }
+}
