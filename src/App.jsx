@@ -419,7 +419,7 @@ function ScrollRunner() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const titles = sections.map(s => s.querySelector('.cinematic-title'));
     const bodies = sections.map(s => s.querySelector('.scene-content'));
-    const lengths = [0, 5550, 3500, 4700, 5050, 0];
+    const lengths = [0, 5550, 3500, 3020, 5050, 0];
     const effects = ['', 'crash', 'hammer', 'knowledge', 'victory'];
     let raf = 0, settleTimer = 0, active = 0, phase = null, current = null;
     let queued = null, gesture = null, lastWheel = -Infinity, disposed = false;
@@ -459,7 +459,7 @@ function ScrollRunner() {
     const schedule = () => { if (!raf && !disposed) raf = requestAnimationFrame(frame); };
     const lock = on => { root.classList.toggle('cinematic-busy', on); };
     const resetFx = () => { track.dataset.fx = 'none'; track.dataset.prop = 'none'; track.dataset.medalFlight = 'false'; track.dataset.drifting = 'false'; track.dataset.hologram = 'false'; track.dataset.knowledge = 'false'; track.dataset.victory = 'false'; };
-    const hide = () => { track.dataset.active = 'false'; track.dataset.wearingMedal = 'false'; runner.dataset.running = 'false'; runner.dataset.walking = 'false'; runner.dataset.chairSeated = 'false'; resetFx(); };
+    const hide = () => { track.dataset.active = 'false'; track.dataset.wearingMedal = 'false'; runner.dataset.running = 'false'; runner.dataset.walking = 'false'; runner.dataset.climbing = 'false'; runner.dataset.cardStanding = 'false'; runner.dataset.chairSeated = 'false'; resetFx(); };
     const geometry = () => {
       const w = root.clientWidth, h = window.innerHeight, nav = navHeight(), mobile = w < 760;
       const size = mobile ? 76 : 108, cw = Math.min(w - 12, mobile ? 124 : 178);
@@ -516,6 +516,64 @@ function ScrollRunner() {
       v.y=hipY-34*unit; v.scale=depart?mix(chair.scale,1,k):mix(1,chair.scale,k);
       v.running=t>0&&t<1; v.walking=v.running; v.medal=true;
     };
+    const stairGeometry = g => {
+      const svg=sections[3].querySelector('.education-staircase svg'), m=svg?.getScreenCTM();
+      if(!m) return null;
+      const points=[...svg.querySelectorAll('.stair-foothold')].map(el=>new DOMPoint(+el.getAttribute('cx'),+el.getAttribute('cy')).matrixTransform(m));
+      return points.length>1?{points,scale:clamp(svg.getBoundingClientRect().width/300,.55,.83)}:null;
+    };
+    const stairPosition=(g,stairs,p,direction)=>{
+      const points=stairs.points, j=clamp(p,0,1)*(points.length-1), i=Math.min(points.length-2,Math.floor(j)), k=j-i;
+      const unit=g.size/64, pivot=direction<0?36:28;
+      return {x:mix(points[i].x,points[i+1].x,k)-pivot*unit,y:mix(points[i].y,points[i+1].y,k)-(34+24*stairs.scale)*unit};
+    };
+    const stairClimb=(v,g,stairs,p,descending=false)=>{
+      const j=clamp(p,0,1)*(stairs.points.length-1), i=Math.min(stairs.points.length-2,Math.floor(j));
+      const dx=stairs.points[i+1].x-stairs.points[i].x;
+      const direction=(descending?-dx:dx)>=0?1:-1;
+      Object.assign(v,stairPosition(g,stairs,p,direction));
+      v.scale=stairs.scale;v.direction=direction;v.running=false;
+      v.climbing=p>0&&p<1;
+      if(v.climbing){
+        const step=j*Math.PI, a=Math.sin(step), b=Math.cos(step);
+        v.angles=[-18-24*a,-18+24*a,14+25*Math.max(0,b),14+25*Math.max(0,-b),16*a,-16*a,5];
+      }
+    };
+    // Stand on the card's actual top border, not a fixed viewport coordinate.
+    const educationLanding=(g,stairs)=>{
+      const card=sections[3].querySelector('.edu-card');
+      if(!card)return null;
+      const r=card.getBoundingClientRect(), scale=stairs.scale;
+      const x=r.left+r.width*(g.w<761?.82:.78);
+      return {x,y:r.top,scale,r};
+    };
+    const educationStand=(v,g,point,direction=1)=>{
+      const unit=g.size/64;
+      v.x=point.x-(direction<0?36:28)*unit;
+      v.y=point.y-(34+24.7*point.scale)*unit;
+      v.scale=point.scale;v.direction=direction;v.running=false;
+      v.angles=[0,0,0,0,3,9,0];v.cardStanding=true;
+    };
+    const educationJump=(v,g,stairs,u,returning=false)=>{
+      const landing=educationLanding(g,stairs);
+      if(!landing){stairClimb(v,g,stairs,1);return;}
+      const peak=stairs.points.at(-1), t=clamp(returning?1-u:u);
+      const title=titles[3].getBoundingClientRect();
+      const lettering=titles[3].querySelector('span').getBoundingClientRect();
+      const start={x:peak.x,y:peak.y};
+      const end={x:landing.x,y:landing.y};
+      const height=g.size*stairs.scale*.86;
+      // Approach from the staircase side, then settle onto the card's upper-right edge.
+      const lane=g.w<761?Math.min(g.w-18,landing.r.right+16):landing.r.right+36;
+      const safeY=g.w<761?Math.min(start.y-14,landing.r.top-18):Math.min(start.y,landing.r.top-height*.52);
+      const a=clamp(t/.34), b=clamp((t-.34)/.38), d=clamp((t-.72)/.28);
+      let x=t<.34?mix(start.x,lane,ease(a)):t<.72?lane:mix(lane,end.x,ease(d));
+      let y=t<.34?mix(start.y,safeY,ease(a)):t<.72?mix(safeY,end.y-7,ease(b)):mix(end.y-7,end.y,ease(d));
+      educationStand(v,g,{x,y,scale:stairs.scale},returning?1:-1);
+      if(t>0&&t<1){v.cardStanding=false;v.angles=blend([0,0,0,0,3,9,0],[-32,22,48,24,-40,32,8],Math.sin(Math.PI*t));}
+      if(t===0){stairClimb(v,g,stairs,1,returning);v.cardStanding=false;}
+    };
+    const stairRest=(v,g)=>{const stairs=stairGeometry(g);if(stairs){const landing=educationLanding(g,stairs);if(landing)educationStand(v,g,landing);else stairClimb(v,g,stairs,1);}};
     const exitPose = (v, g, cx, cy, u) => {
       const seatX = cx + g.cw * 73 / 144, seatY = cy + g.cw * 47 / 144;
       const outsideX = cx - g.size * .09, ground = cy + g.cw * 71 / 144;
@@ -591,29 +649,7 @@ function ScrollRunner() {
         node.style.opacity=String(part(age,.12+j*.045,.32+j*.045));
       });
     };
-    // The seated pose reuses the same formal shirt, face and hair SVG rig.
-    const knowledgeFx = track.querySelector('.scene-knowledge');
-    const books = [...knowledgeFx.querySelectorAll('.knowledge-book')];
     const victoryFx = track.querySelector('.scene-victory');
-    const knowledgeFrame = (v, g, t, elapsed) => {
-      const age = (elapsed - 1060) / 2310;
-      track.dataset.knowledge = String(age >= 0 && age < 1);
-      knowledgeFx.setAttribute('viewBox', `0 0 ${g.w} ${g.h}`);
-      knowledgeFx.style.opacity = String(part(age,0,.15)*(1-part(age,.84,1)));
-      const x = v.x + g.size*.53, y = v.y + g.size*.40;
-      const rx = Math.min(g.size*.94, (g.w-45)/2), ry = g.size*.34;
-      const ring = knowledgeFx.querySelector('.knowledge-ring');
-      ring.setAttribute('transform', `translate(${x} ${v.y+g.size*.74}) scale(${g.size/108})`);
-      const converge = part(age,.66,.88);
-      books.forEach((book,j) => {
-        const a = age*Math.PI*3.1 + j*Math.PI*2/3;
-        const bx = mix(x+Math.cos(a)*rx,t.x+(j-1)*20,converge);
-        const by = mix(y+Math.sin(a)*ry,t.y,converge);
-        book.setAttribute('transform',`translate(${bx} ${by}) rotate(${Math.sin(a)*12*(1-converge)}) scale(${mix(.72,1.04,(Math.sin(a)+1)/2)*(1-.7*converge)*(g.size/108)})`);
-      });
-      knowledgeFx.querySelector('.knowledge-stream').setAttribute('d',`M${x} ${y} Q${x+g.size*.35} ${(y+t.y)/2} ${t.x} ${t.y}`);
-      knowledgeFx.querySelector('.knowledge-stream').style.opacity = String(part(age,.57,.72)*(1-part(age,.84,1)));
-    };
     // Fly one gold medal from the heading onto the hero's shirt.
     const flyMedal = (t, v, g, progress) => {
       const k = ease(clamp(progress));
@@ -655,6 +691,8 @@ function ScrollRunner() {
       runner.style.opacity = String(v.opacity); runner.style.setProperty('--runner-direction', v.direction);
       runner.dataset.running = String(v.running);
       runner.dataset.walking = String(!!v.walking);
+      runner.dataset.climbing = String(!!v.climbing);
+      runner.dataset.cardStanding = String(!!v.cardStanding);
       runner.dataset.chairSeated = String(!!v.chairSeated);
       ['back-leg','front-leg','back-knee','front-knee','back-arm','front-arm','torso'].forEach((k, i) => runner.style.setProperty(`--pose-${k}`, `${v.angles[i]}deg`));
       if (v.prop === 'hammer') drawHammer(v.hammer || hammerRest);
@@ -736,21 +774,20 @@ function ScrollRunner() {
           }
         }
       } else if (i === 3) {
-        // Page 4: sit on the floor, meditate, and send the books' energy into the heading.
-        const at={x:clamp(g.w*.5-g.size*.5,0,g.w-g.size), y:clamp(Math.max(t.y+g.size*.65,g.h*.48),g.nav+8,g.h-g.size-15)};
-        if(elapsed<700) travel(v,phase.from||g.park,at,elapsed/700);
-        else if(elapsed<1060) {
-          const k=part(elapsed,700,1060); v.x=at.x;v.y=at.y+g.size*.18*k;v.angles=blend(neutral,crouch,k);
-        } else if(elapsed<3370) {
-          v.x=at.x;v.y=at.y+g.size*.18;v.prop='meditate';v.angles=[...neutral];
-          knowledgeFrame(v,g,t,elapsed);
-          if(elapsed>=2720) impact(i);
-        } else if(elapsed<3650) {
-          const k=part(elapsed,3370,3650);v.x=at.x;v.y=at.y+g.size*.18*(1-k);v.angles=blend(crouch,neutral,k);
-          impact(i);
+        // Fast approach, then climb the real SVG tread anchors. No energy link.
+        const stairs=stairGeometry(g);
+        if(!stairs) { if(elapsed>=700) setStage(3,'revealing'); }
+        else if(elapsed<650) {
+          const target=stairPosition(g,stairs,0,-1);
+          travel(v,phase.from||g.park,target,clamp(elapsed/650));
+          v.scale=mix(1,stairs.scale,part(elapsed,0,650));
+        } else if(elapsed<2180) {
+          const u=clamp((elapsed-650)/1050);
+          stairClimb(v,g,stairs,u);
+          if(u>=1 && sections[3].dataset.sceneStage==='playing') setStage(3,'revealing');
         } else {
-          travel(v,at,g.park,(elapsed-3650)/540);impact(i);
-          if(elapsed>=4190 && sections[3].dataset.sceneStage==='playing') setStage(3,'revealing');
+          // Allow the 450ms card reveal to finish before jumping onto its border.
+          educationJump(v,g,stairs,clamp((elapsed-2180)/760));
         }
       } else if (i === 4) {
         // Page 5: a gold medal lands on the hero, followed by a simple celebration.
@@ -820,7 +857,7 @@ function ScrollRunner() {
     const finish = () => {
       phase = null; lock(false); resetFx();
       if (active === 0 || active === 5 || reduced.matches) hide();
-      else { const g=geometry(), v=base(g); if(active===2){v.prop='hammer';v.hammer=hammerRest;} if(active===4) seatedRest(v,g); draw(v,g); }
+      else { const g=geometry(), v=base(g); if(active===2){v.prop='hammer';v.hammer=hammerRest;} if(active===3) stairRest(v,g); if(active===4) seatedRest(v,g); draw(v,g); }
       if (queued !== null) { const n = queued; queued = null; go(n); }
     };
     const go = next => {
@@ -828,7 +865,10 @@ function ScrollRunner() {
       if (phase || next === active) return;
       clearTimeout(settleTimer);
       if (reduced.matches) { active = next; scroll(topOf(next)); setStage(next, 'ready'); hide(); return; }
-      if(active===4 && chairGeometry(geometry())) {
+      if(active===3 && stairGeometry(geometry())) {
+        phase={kind:'leave-staircase',next,start:performance.now(),pin:window.scrollY};
+        lock(true);schedule();
+      } else if(active===4 && chairGeometry(geometry())) {
         phase={kind:'leave-workstation',next,start:performance.now(),pin:window.scrollY};
         lock(true); schedule();
       } else startScroll(next, performance.now());
@@ -837,9 +877,17 @@ function ScrollRunner() {
       raf = 0;
       if (disposed || reduced.matches) return;
       const g = geometry();
-      if (!phase) { if (active > 0 && active < 5) {const v=base(g);if(active===2){v.prop='hammer';v.hammer=hammerRest;}if(active===4)seatedRest(v,g);draw(v,g);} else hide(); return; }
+      if (!phase) { if (active > 0 && active < 5) {const v=base(g);if(active===2){v.prop='hammer';v.hammer=hammerRest;}if(active===3)stairRest(v,g);if(active===4)seatedRest(v,g);draw(v,g);} else hide(); return; }
       const elapsed = now - phase.start;
-      if (phase.kind === 'leave-workstation') {
+      if (phase.kind === 'leave-staircase') {
+        const stairs=stairGeometry(g),next=phase.next;
+        if(!stairs||elapsed>=1950){startScroll(next,now);return;}
+        const v=base(g);
+        if(elapsed<700)educationJump(v,g,stairs,clamp(elapsed/700),true);
+        else if(elapsed<1500)stairClimb(v,g,stairs,1-clamp((elapsed-700)/800),true);
+        else {travel(v,stairPosition(g,stairs,0,1),g.park,clamp((elapsed-1500)/450));v.scale=mix(stairs.scale,1,part(elapsed,1500,1950));}
+        draw(v,g);
+      } else if (phase.kind === 'leave-workstation') {
         const chair=chairGeometry(g), next=phase.next;
         if(!chair || elapsed>=1450) { startScroll(next,now); return; }
         const v=base(g);
@@ -916,7 +964,7 @@ function ScrollRunner() {
         if (phase.kind !== 'scroll' && Math.abs(window.scrollY - phase.pin) > 2) scroll(phase.pin);
         return;
       }
-      if(active===4) schedule();
+      if(active===3||active===4) schedule();
       clearTimeout(settleTimer);
       settleTimer = setTimeout(() => { const p = pageAt(); if (p !== active) go(p); }, 110);
     };
@@ -1075,18 +1123,6 @@ function ScrollRunner() {
           </g>
         </svg>
       </div>
-      <svg className="scene-knowledge" aria-hidden="true">
-        <g className="knowledge-ring">
-          <ellipse rx="75" ry="15" fill="#741221" fillOpacity=".16" stroke="#d62b45" strokeWidth="1.5"/>
-          <ellipse rx="60" ry="10" fill="none" stroke="#fb5261" strokeDasharray="4 7" strokeWidth=".9"/>
-        </g>
-        <path className="knowledge-stream" fill="none" stroke="#ff4b63" strokeWidth="2.4" strokeDasharray="5 6" strokeLinecap="round"/>
-        {[0,1,2].map(j=><g key={j} className="knowledge-book">
-          <path d="M0 -9Q-11 -15 -24 -9V11Q-12 6 0 13Q12 6 24 11V-9Q11 -15 0 -9Z" fill="#39131c" stroke="#ff596d" strokeWidth="1.4"/>
-          <path d="M0 -7Q-11 -13 -21 -7V8Q-12 3 0 10Q12 3 21 8V-7Q11 -13 0 -7Z" fill="#ecb6b7" stroke="#ff7786" strokeWidth=".6"/>
-          <path d="M0 -7V10M-17 -4L-5 -2M-17 0L-5 2M5 -2L17 -4M5 2L17 0" stroke="#8c3143" strokeWidth=".9" fill="none"/>
-        </g>)}
-      </svg>
       <div className="scene-flying-medal medal-0">
         <svg viewBox="0 0 40 48" aria-hidden="true">
           <path d="M6 3L16 3L25 25L18 28Z" fill="#b92c37" stroke="#f5f5f5" strokeWidth=".65" />
@@ -1268,6 +1304,47 @@ const CONTACT_SEATED_HERO = "data:image/webp;base64,UklGRpqUAQBXRUJQVlA4WAoAAAAQ
 
 // Page 6 only: a quiet midnight mountain overlook.
 // Page 5: compact hackathon workstation with a chair targeted by the hero sequence.
+function EducationStaircase() {
+  // Open-riser staircase with an outer handrail, distinct from the previous central-column spiral.
+  const n=11, cx=124, rx=58, ry=18, rise=15.5, start=-2.18;
+  const angle=i=>start+i*1.7*Math.PI/n;
+  const pt=(a,r,y)=>[cx+rx*r*Math.cos(a),y+ry*r*Math.sin(a)];
+  const steps=Array.from({length:n+1},(_,i)=>{
+    const a=angle(i), y=238-i*rise, inner=.24, outer=1, thick=4.8;
+    const corners=[pt(a-.23,inner,y),pt(a-.23,outer,y),pt(a+.23,outer,y),pt(a+.23,inner,y)];
+    const foot=pt(a,.66,y-1.2), railOuter=pt(a,1.03,y-26), railInner=pt(a,.2,y-10);
+    return {corners,foot,railOuter,railInner,a,y,thick};
+  });
+  const path=pts=>pts.map((p,i)=>`${i?'L':'M'}${p[0]} ${p[1]}`).join(' ');
+  return <div className="education-staircase" aria-hidden="true">
+    <svg viewBox="0 0 250 266" fill="none" focusable="false">
+      <defs>
+        <linearGradient id="stair43-step" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#74727a"/><stop offset=".45" stopColor="#383842"/><stop offset="1" stopColor="#16171c"/></linearGradient>
+        <linearGradient id="stair43-riser" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#2f3138"/><stop offset="1" stopColor="#0f1014"/></linearGradient>
+        <linearGradient id="stair43-rail" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#9b98a1"/><stop offset=".55" stopColor="#52515a"/><stop offset="1" stopColor="#1a1c21"/></linearGradient>
+        <radialGradient id="stair43-glow"><stop stopColor="#c12d40" stopOpacity=".22"/><stop offset="1" stopColor="#c12d40" stopOpacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="130" cy="248" rx="108" ry="15" fill="url(#stair43-glow)"/>
+      <ellipse cx="130" cy="246" rx="84" ry="7" fill="#090a0d" opacity=".72"/>
+      <path d="M120 36h10v194h-10z" fill="url(#stair43-rail)" stroke="#7d7a84" strokeWidth=".8" rx="5"/>
+      <ellipse cx="125" cy="239" rx="25" ry="6.5" fill="#23242a" stroke="#55545d" strokeWidth=".8"/>
+      {steps.map(({corners,foot,railOuter,railInner,thick},i)=><g key={i}>
+        <path d={path([corners[1],corners[2],[corners[2][0],corners[2][1]+thick],[corners[1][0],corners[1][1]+thick]])+'Z'} fill="url(#stair43-riser)" stroke="#393942" strokeWidth=".6"/>
+        <path d={path(corners)+'Z'} fill="url(#stair43-step)" stroke="#6a6871" strokeWidth=".72"/>
+        <path d={path([corners[1],corners[2]])} stroke="#cc4150" strokeWidth="1.5" opacity=".88"/>
+        <path d={`M${railOuter[0]} ${railOuter[1]+26.5}V${railOuter[1]}`} stroke="url(#stair43-rail)" strokeWidth="1.6"/>
+        <path d={`M${railInner[0]} ${railInner[1]+13}V${railInner[1]}`} stroke="#5b5c65" strokeWidth="1.1" opacity=".85"/>
+        <circle className="stair-foothold" data-step={i} cx={foot[0]} cy={foot[1]} r=".2" opacity="0"/>
+      </g>)}
+      <path d={path(steps.map(s=>s.railOuter))} stroke="#17191e" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d={path(steps.map(s=>s.railOuter))} stroke="url(#stair43-rail)" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d={path(steps.map(s=>s.railInner))} stroke="#76737a" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" opacity=".85"/>
+      <path d={path(steps.map(s=>[s.railOuter[0],s.railOuter[1]+1.1]))} stroke="#d14b5a" strokeWidth=".7" opacity=".72"/>
+      <circle cx="125" cy="36" r="6" fill="url(#stair43-rail)"/>
+    </svg>
+  </div>;
+}
+
 function HackathonWorkstation() {
   return (
     <div className="achievement-workstation" aria-hidden="true">
@@ -1559,6 +1636,7 @@ function App() {
 
       {/* EDUCATION */}
       <section id="education" data-slide="left">
+        <EducationStaircase />
         <h2 className="section-title cinematic-title"><span>Education</span></h2>
         <div className="scene-content">
 
