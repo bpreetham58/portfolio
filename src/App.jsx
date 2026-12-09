@@ -354,62 +354,51 @@ function RunnerCar({ foreground = false }) {
       <svg viewBox="0 0 144 76" xmlns="http://www.w3.org/2000/svg" fill="none">
         {foreground ? (
           <>
-            {/* The sill and articulated GT door occlude the seated hero. */}
-            <path d="M48 57H90L94 63H45Z" fill="#101216" stroke="#777d84" strokeWidth=".8" />
+            <path d="M48 56H90L94 62H45Z" fill="#111216" stroke="#717782" strokeWidth=".8" />
             <g transform="translate(89 20)">
               <g className="journey-door">
-                <path d="M0 0H-24Q-33 2-40 20V36L-34 39H0Z" fill="#c81620" stroke="#ff6971" strokeWidth="1.1" />
-                <path d="M-3 3H-24Q-31 5-35 18H-3Z" fill="#242e36" stroke="#929da5" strokeWidth=".8" />
-                <path d="M-31 5L-8 16H-15L-34 7Z" fill="#bfcbd3" opacity=".2" />
-                <path d="M-39 24L0 21V25L-39 29Z" fill="#f2f2f2" />
-                <path d="M-39 29L0 25V27L-39 31Z" fill="#202329" />
-                <rect x="-27" y="21" width="18" height="16" rx="1.5" fill="#f3f3f3" stroke="#bfc2c6" strokeWidth=".5" />
-                <text x="-18" y="32.8" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="800" fontStyle="italic" fontSize="11" fill="#15171a">07</text>
-                <path d="M-8 20h5" stroke="#e8e8e8" strokeWidth="1.4" strokeLinecap="round" />
-                <path d="M-38 36H-3" stroke="#761017" strokeWidth="1.1" />
+                <path d="M0 0H-24Q-31 3-40 20V35L-34 39H0Z" fill="url(#sport-door)" stroke="#a9afb9" strokeWidth="1" />
+                <path d="M-3 3H-23Q-29 5-35 18H-3Z" fill="#202c37" stroke="#657987" strokeWidth=".7" />
+                <path d="M-32 5L-9 16H-16L-35 8Z" fill="#dce9f4" opacity=".26" />
+                <path d="M-39 30L0 26V29L-39 33Z" fill="#e22c37" />
+                <path d="M-9 22h6" stroke="#d8dde5" strokeWidth="1.3" strokeLinecap="round" />
               </g>
             </g>
+            <defs><linearGradient id="sport-door" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#666e7a"/><stop offset=".55" stopColor="#333943"/><stop offset="1" stopColor="#101217"/></linearGradient></defs>
           </>
         ) : (
           <>
-            <ellipse cx="74" cy="69" rx="67" ry="4" fill="#000" opacity=".42" />
-            {/* Rear carbon-fibre wing and supports (the nose points left). */}
-            <path d="M110 34L114 15H118L117 35M126 36L130 16H134L133 37" fill="#21252b" stroke="#838991" strokeWidth=".8" />
-            <path d="M107 12L141 12L139 16L108 17Z" fill="#17191e" stroke="#a2a5ab" strokeWidth="1" />
-            <path d="M108 12H140" stroke="#d71921" strokeWidth="1.5" />
-            <path d="M140 9V19L136 18V10Z" fill="#26292f" stroke="#888d95" strokeWidth=".7" />
-            {/* Low, wide GT coupe silhouette. Retain the original doorway and seat coordinates. */}
-            <path d="M4 49Q6 42 18 39L33 34L48 16Q54 10 66 10H84Q96 10 105 23L116 33L132 36Q139 39 140 47V58L133 62H9L4 58Z" fill="#c81620" stroke="#f3f3f3" strokeWidth="1.05" />
-            <path d="M35 34L49 18Q55 13 66 13H84Q94 13 102 25L108 34Z" fill="#1b2229" stroke="#a7afb5" strokeWidth=".8" />
-            <path d="M40 32L51 19Q54 16 61 16L55 32ZM94 17L103 30H94Z" fill="#64727e" />
-            <path d="M60 11H86L89 13H58Z" fill="#ebedef" />
-            <path d="M9 41L31 36L44 35L39 38L10 45Z" fill="#f5f5f5" />
-            <path d="M95 36L112 33L134 37L138 40L116 38L95 41Z" fill="#f5f5f5" />
-            <path d="M6 48L48 43V47L6 52ZM90 43L139 39V43L90 48Z" fill="#f2f2f2" />
-            <path d="M6 52L48 47V49L6 54ZM90 48L139 43V45L90 50Z" fill="#22252b" />
-            {/* Interior remains visible when the door opens. */}
-            <path d="M89 20H63Q55 22 49 40V57H89Z" fill="#101115" stroke="#e85c63" strokeWidth="1.2" />
-            <path d="M83 27Q77 25 76 33V46H62Q58 46 58 50V55H84Z" fill="#363b42" stroke="#9ca1a9" strokeWidth="1" />
-            <path d="M80 30V45M79 48H62" stroke="#d71921" strokeWidth="1.2" />
+            <defs>
+              <linearGradient id="sport-paint" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#a8b0bc"/><stop offset=".3" stopColor="#545d69"/><stop offset=".58" stopColor="#282e37"/><stop offset="1" stopColor="#101217"/></linearGradient>
+              <linearGradient id="sport-glass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#7490a0"/><stop offset=".45" stopColor="#273642"/><stop offset="1" stopColor="#13191f"/></linearGradient>
+            </defs>
+            <ellipse cx="73" cy="69" rx="65" ry="4" fill="#000" opacity=".5" />
+            {/* Compact mid-engine coupe: low nose, sculpted fenders, ducktail. */}
+            <path d="M4 51Q6 44 18 40L35 34L48 19Q57 13 68 13H83Q95 13 106 29L117 35L130 36L139 31L137 43Q141 46 140 56L134 62H9L4 58Z" fill="url(#sport-paint)" stroke="#c2c9d2" strokeWidth="1" />
+            <path d="M38 34L50 21Q58 16 68 16H83Q95 17 104 30L108 34Z" fill="url(#sport-glass)" stroke="#9ba7b4" strokeWidth=".8" />
+            <path d="M43 32L55 19L63 17L56 32Z" fill="#a5b8c9" opacity=".4" />
+            <path d="M91 18L104 31H97Z" fill="#7894a5" opacity=".55" />
+            <path d="M5 47Q25 37 48 36M93 37Q116 32 135 39" stroke="#aeb6c1" strokeWidth="1.1" />
+            <path d="M111 35L139 31L138 34L113 38Z" fill="#171a20" stroke="#939ba7" strokeWidth=".7" />
+            {/* Openable door reveals the seat behind the same runner. */}
+            <path d="M89 20H63Q55 22 49 40V57H89Z" fill="#101217" stroke="#87909a" strokeWidth=".9" />
+            <path d="M83 27Q77 25 76 33V46H62Q58 46 58 50V55H84Z" fill="#414751" stroke="#a0a8b2" strokeWidth=".8" />
+            <path d="M80 30V45M79 48H62" stroke="#d71921" strokeWidth="1.3" />
             <path d="M55 39l6-8m-7 4 8 4" stroke="#aaa" strokeWidth="1.7" strokeLinecap="round" />
-            {/* Splitter, vents, skirts, diffuser and LED lights. */}
-            <path d="M4 54H14L17 60H46L48 57H90L94 60H130L136 54H140V61L132 64H5L2 61Z" fill="#16191d" stroke="#7c8189" strokeWidth=".7" />
-            <path d="M3 61H17L15 64H1Z" fill="#b6bbc2" />
-            <path d="M132 59H143L140 63H131Z" fill="#25292f" stroke="#828890" strokeWidth=".6" />
-            <path d="M7 44L17 42L16 45L7 47Z" fill="#fff3cb" stroke="#fff" strokeWidth=".5" />
-            <path d="M132 40L139 42V45L132 43Z" fill="#ff878c" />
-            <path d="M40 42L46 39M41 44L47 41M42 46L48 43" stroke="#23252a" strokeWidth="1.2" />
-            <path d="M96 50L105 46L103 53H96Z" fill="#14171b" stroke="#878b92" strokeWidth=".5" />
-            {[28, 116].map(x => (
+            <path d="M4 54H15L18 60H46L48 57H90L94 60H129L136 54H140V61L132 64H4L2 61Z" fill="#111216" stroke="#666d78" strokeWidth=".7" />
+            <path d="M5 59H15M46 60H93M130 60H140" stroke="#e22c37" strokeWidth="1.7" />
+            <path d="M7 45L20 41L17 45L7 48Z" fill="#f5fcff" stroke="#b9e3ff" strokeWidth=".7" />
+            <path d="M132 40L139 41V44L132 43Z" fill="#ff3448" />
+            <path d="M95 47L108 43L105 53H95Z" fill="#0e1116" stroke="#7c8694" strokeWidth=".6" />
+            {[28,116].map(x => (
               <g key={x}>
-                <circle cx={x} cy="57" r="13.3" fill="#101114" stroke="#858991" strokeWidth=".85" />
-                <circle cx={x} cy="57" r="9.3" fill="#252a30" stroke="#b6bbc2" strokeWidth=".8" />
+                <circle cx={x} cy="57" r="13.3" fill="#0d0f13" stroke="#777e88" strokeWidth=".8" />
+                <circle cx={x} cy="57" r="9.3" fill="#232831" stroke="#bdc5d1" strokeWidth=".8" />
                 <g transform={`translate(${x} 57)`}>
+                  <path d="M4 -5Q7 -2 5 2" stroke="#e22c37" strokeWidth="2.6" strokeLinecap="round" />
                   <g className="race-wheel-spokes">
-                    <circle r="6.6" fill="#555b62" />
-                    <path d="M4 -5Q7 -2 5 2" stroke="#d71921" strokeWidth="2.3" strokeLinecap="round" />
-                    {Array.from({ length: 10 }, (_, i) => <path key={i} d="M0 -2V-8" stroke="#c6cad0" strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${i * 36})`} />)}
-                    <circle r="2.3" fill="#17191d" stroke="#dce0e4" strokeWidth=".8" />
+                    {Array.from({ length: 5 }, (_, i) => <path key={i} d="M0 -2L-1.8 -8M0 -2L2 -8" stroke="#bdc5d1" strokeWidth="1.1" strokeLinecap="round" transform={`rotate(${i * 72})`} />)}
+                    <circle r="2.4" fill="#161a20" stroke="#dce0e4" strokeWidth=".8" />
                   </g>
                 </g>
               </g>
@@ -426,122 +415,438 @@ function ScrollRunner() {
   const runnerRef = useRef(null);
 
   useEffect(() => {
-    const track = trackRef.current;
-    const runner = runnerRef.current;
-    const sections = ["home", "skills", "projects", "education", "achievements", "contact"]
-      .map(id => document.getElementById(id));
+    const track = trackRef.current, runner = runnerRef.current;
+    const ids = ['home', 'skills', 'projects', 'education', 'achievements', 'contact'];
+    const sections = ids.map(id => document.getElementById(id));
     if (!track || !runner || sections.some(s => !s)) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let raf = 0, lastPage = -1, lastY = window.scrollY, lastX = null;
-    let lastMotion = -Infinity, direction = -1, scene = null, current = null;
-    const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
-    const mix = (a,b,t) => a+(b-a)*t;
-    const ease = t => { t=clamp(t); return t*t*(3-2*t); };
-    const part = (t,a,b) => ease((t-a)/(b-a));
-    const set = (name,value) => track.style.setProperty(name,value);
-    const neutral = [9,-9,0,0,12,-8,0]; // back/front thigh, knee, arm, torso angles
-    const seated = [-82,-92,93,87,-20,-53,12];
-    const oneFoot = [-80,-18,90,20,22,-45,24];
-    const crouch = [-26,-14,52,35,23,-22,28];
-    const blend = (a,b,t) => a.map((v,i)=>mix(v,b[i],t));
-    const pose = angles => {
-      ['back-leg','front-leg','back-knee','front-knee','back-arm','front-arm','torso'].forEach((key,i)=>runner.style.setProperty(`--pose-${key}`,`${angles[i]}deg`));
+    const root = document.documentElement;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const titles = sections.map(s => s.querySelector('.cinematic-title'));
+    const bodies = sections.map(s => s.querySelector('.scene-content'));
+    const lengths = [0, 4700, 2550, 2850, 2800, 0];
+    const effects = ['', 'crash', 'hammer', 'fire', 'medal'];
+    let raf = 0, settleTimer = 0, active = 0, phase = null, current = null;
+    let queued = null, gesture = null, lastWheel = -Infinity, disposed = false;
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const mix = (a, b, t) => a + (b - a) * t;
+    const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+    const part = (t, a, b) => ease((t - a) / (b - a));
+    const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
+    const neutral = [9, -9, 0, 0, 12, -8, 0];
+    const seated = [-82, -92, 93, 87, -20, -53, 12];
+    const oneFoot = [-80, -18, 90, 20, 22, -45, 24];
+    const crouch = [-26, -14, 52, 35, 23, -22, 28];
+    const set = (k, v) => track.style.setProperty(k, v);
+    const px = (k, v) => set(k, `${v}px`);
+    const scroll = y => window.scrollTo({ top: y, behavior: 'instant' });
+    const navHeight = () => document.querySelector('.navbar')?.offsetHeight || 0;
+    const topOf = i => Math.max(0, Math.min(sections[i].getBoundingClientRect().top + window.scrollY - navHeight(), root.scrollHeight - window.innerHeight));
+    const bottomOf = i => Math.max(topOf(i), Math.min(sections[i].getBoundingClientRect().bottom + window.scrollY - window.innerHeight, root.scrollHeight - window.innerHeight));
+    const pageAt = () => {
+      const y = window.scrollY + navHeight() + 4;
+      let page = 0;
+      for (let i = 1; i < sections.length; i++) if (sections[i].getBoundingClientRect().top + window.scrollY <= y) page = i;
+      if (window.scrollY >= root.scrollHeight - window.innerHeight - 2) page = 5;
+      return page;
     };
-    const schedule = () => { if (!raf) raf=requestAnimationFrame(update); };
-    const update = (now=performance.now()) => {
-      raf=0;
-      const sy=window.scrollY, delta=sy-lastY; lastY=sy;
-      const vw=document.documentElement.clientWidth, vh=window.innerHeight;
-      const nav=Math.max(0,document.querySelector('.navbar')?.getBoundingClientRect().bottom||0);
-      const center=(nav+vh)/2;
-      const tops=sections.map(s=>s.getBoundingClientRect().top+sy);
-      let page=0;
-      for(let i=1;i<tops.length;i++) if(tops[i]<=sy+center) page=i;
-      // The last snap may not advance beyond the contact threshold.
-      if (sy >= tops[5]-nav-2) page=5;
-      const mobile=vw<760, size=mobile?108:168, carW=Math.min(vw-16,mobile?190:280);
-      const margin=mobile?8:26, right=Math.max(margin,vw-size-margin);
-      const baseY=Math.max(nav+4,vh-size-(mobile?26:20));
-      const ground=baseY+size*60/64;
-      const carX=Math.max(4,vw-carW-margin), carY=ground-carW*71/144;
-      set('--runner-size',`${size}px`); set('--car-width',`${carW}px`); set('--car-y',`${carY}px`);
-      const anchors=[{y:tops[1]-nav,x:.78},{y:tops[2]-nav,x:.06},{y:tops[3]-nav,x:.95},{y:tops[4]-nav,x:.14},{y:tops[5]-center,x:.8}];
-      let i=0; while(i<anchors.length-2 && sy>anchors[i+1].y)i++;
-      const a=anchors[i], b=anchors[i+1], t=clamp((sy-a.y)/Math.max(1,b.y-a.y));
-      const runX=mix(margin,right,mix(a.x,b.x,t));
-      const runY=baseY-Math.sin(t*Math.PI)*(mobile?14:42);
-      if (reduced.matches || page===0) {
-        track.dataset.active='false'; runner.dataset.running='false'; scene=null; current=null; lastX=null; lastPage=page; return;
+    const setStage = (i, stage) => {
+      if (!bodies[i]) return;
+      sections[i].dataset.sceneStage = stage;
+      bodies[i].inert = stage !== 'ready';
+    };
+    const clearEffect = i => { if (titles[i]) delete titles[i].dataset.impact; };
+    const impact = i => { if (titles[i] && !titles[i].dataset.impact) titles[i].dataset.impact = effects[i]; };
+    const schedule = () => { if (!raf && !disposed) raf = requestAnimationFrame(frame); };
+    const lock = on => { root.classList.toggle('cinematic-busy', on); };
+    const resetFx = () => { track.dataset.fx = 'none'; track.dataset.prop = 'none'; track.dataset.medalFlight = 'false'; track.dataset.drifting = 'false'; };
+    const hide = () => { track.dataset.active = 'false'; runner.dataset.running = 'false'; resetFx(); };
+    const geometry = () => {
+      const w = root.clientWidth, h = window.innerHeight, nav = navHeight(), mobile = w < 760;
+      const size = mobile ? 76 : 108, cw = Math.min(w - 12, mobile ? 124 : 178);
+      const margin = mobile ? 7 : 25;
+      const park = { x: Math.max(margin, w - size - margin), y: Math.max(nav + 3, h - size - 15) };
+      const car = { x: Math.max(4, w - cw - margin), y: park.y + size * 60 / 64 - cw * 71 / 144 };
+      return { w, h, nav, size, cw, margin, park, car };
+    };
+    const titleTarget = (i, g) => {
+      const r = (titles[i].querySelector('span') || titles[i]).getBoundingClientRect();
+      // Aim at the lettering, not a hard-coded viewport coordinate.
+      const x = clamp(r.left + r.width * .60, 12, Math.max(12, g.w - 26));
+      const y = clamp(r.top + r.height * .54, g.nav + 16, g.h - 30);
+      return { x, y, r };
+    };
+    const base = g => ({ ...g.park, scale: 1, direction: -1, angles: neutral, opacity: 1, running: false, carX: g.car.x, carY: g.car.y, carOpacity: 0, carRot: 0, drifting: false, skid: 0, door: 0, wheel: 0, prop: 'none', medal: active >= 4 });
+    const travel = (v, from, to, t) => {
+      const k = ease(t);
+      v.x = mix(from.x, to.x, k); v.y = mix(from.y, to.y, k) - Math.sin(k * Math.PI) * 8;
+      v.direction = to.x >= from.x ? 1 : -1; v.running = t > 0 && t < 1;
+    };
+    const exitPose = (v, g, cx, cy, u) => {
+      const seatX = cx + g.cw * 73 / 144, seatY = cy + g.cw * 47 / 144;
+      const outsideX = cx - g.size * .09, ground = cy + g.cw * 71 / 144;
+      const standY = ground - g.size * 26 / 64;
+      const stepX = mix(seatX, outsideX, .65);
+      let hx, hy;
+      if (u < .36) {
+        const k = part(u, 0, .36); hx = mix(seatX, stepX, k); hy = mix(seatY, standY + g.size * .09, k);
+        v.scale = mix(.55, .78, k); v.angles = blend(seated, oneFoot, k);
+      } else if (u < .70) {
+        const k = part(u, .36, .70); hx = mix(stepX, outsideX, k); hy = mix(standY + g.size * .09, standY + g.size * .10, k);
+        v.scale = mix(.78, 1, k); v.angles = blend(oneFoot, crouch, k);
+      } else {
+        const k = part(u, .70, 1); hx = outsideX; hy = mix(standY + g.size * .10, standY, k);
+        v.scale = 1; v.angles = blend(crouch, neutral, k);
       }
-      if (page!==lastPage) {
-        if(page===1 && lastPage<=0) scene={kind:'exit',start:now};
-        else if(page===5 && lastPage>=1 && lastPage<=4) scene={kind:'enter',start:now,from:current||{x:runX,y:runY}};
-        else if(page===5) scene=null;
-        else if(lastPage===5) scene={kind:'exit',start:now};
-        else if(scene?.kind==='enter') scene=null;
-        lastPage=page;
+      v.direction = -1; v.x = hx - g.size * 36 / 64; v.y = hy - g.size * 34 / 64;
+      return v;
+    };
+    const draw = (v, g) => {
+      track.dataset.active = 'true';
+      px('--runner-size', g.size); px('--car-width', g.cw);
+      px('--runner-x', v.x); px('--runner-y', v.y); set('--runner-scale', v.scale);
+      set('--runner-pivot', `${g.size * (v.direction < 0 ? 36 : 28) / 64}px ${g.size * 34 / 64}px`);
+      px('--car-x', v.carX); px('--car-y', v.carY); set('--car-opacity', v.carOpacity);
+      set('--car-rotation', `${v.carRot || 0}deg`);
+      set('--race-wheel-angle', `${v.wheel}deg`);
+      set('--car-skid-opacity', v.skid || 0);
+      set('--door-scale', Math.max(.12, 1 - v.door * .88)); set('--door-skew', `${-v.door * 17}deg`);
+      runner.style.opacity = String(v.opacity); runner.style.setProperty('--runner-direction', v.direction);
+      runner.dataset.running = String(v.running);
+      ['back-leg','front-leg','back-knee','front-knee','back-arm','front-arm','torso'].forEach((k, i) => runner.style.setProperty(`--pose-${k}`, `${v.angles[i]}deg`));
+      track.dataset.prop = v.prop; track.dataset.wearingMedal = String(v.medal); track.dataset.drifting = String(!!v.drifting);
+      current = { x: v.x, y: v.y };
+    };
+    const sparks = (kind, t, age) => {
+      track.dataset.fx = age >= 0 && age < 1 ? kind : 'none';
+      px('--impact-x', t.x); px('--impact-y', t.y);
+      set('--impact-progress', clamp(age));
+    };
+    const flame = (t, age) => {
+      track.dataset.fx = age >= 0 && age < 1 ? 'fire' : 'none';
+      px('--fire-x', t.r.left); px('--fire-y', t.r.top - 18);
+      px('--fire-width', t.r.width); px('--fire-height', t.r.height + 24);
+      set('--fire-alpha', Math.min(part(age, 0, .18), 1 - part(age, .73, 1)));
+      set('--fire-progress', clamp(age));
+    };
+    const flyMedals = (t, v, g, progress) => {
+      track.dataset.medalFlight = String(progress >= 0 && progress < 1);
+      const k = clamp(progress), chestX = v.x + g.size * (v.direction < 0 ? 34 : 30) / 64;
+      const chestY = v.y + g.size * 26 / 64;
+      for (let i = 0; i < 2; i++) {
+        const p = ease(clamp((k - i * .13) / .87));
+        px(`--medal-x-${i}`, mix(t.x + (i ? 17 : -17), chestX + (i ? 4 : -4), p));
+        px(`--medal-y-${i}`, mix(t.y, chestY, p) - Math.sin(p * Math.PI) * (24 + i * 11));
+        set(`--medal-scale-${i}`, mix(1, .43, p));
       }
-      if(page===5 && !scene) { track.dataset.active='false'; runner.dataset.running='false'; current=null; lastX=null; return; }
-      track.dataset.active='true';
-      let x=runX,y=runY, scale=1, door=0, carOpacity=0, carOffset=0, running=false, angles=neutral, opacity=1;
-      let hipX=null,hipY=null;
-      // The seated hip is positioned on the actual seat, not outside the car.
-      const seatX=carX+carW*73/144, seatY=carY+carW*47/144;
-      const seatScale=mobile?.57:.55;
-      const outsideX=Math.max(margin+size*.56, carX-size*.13);
-      const standingHipY=baseY+size*34/64;
-      const stepX=mix(seatX,outsideX,.65);
-      const exitPose = u => {
-        // u=0: seated, u=.35: one leg out, u=.65: crouching, u=1: upright.
-        if(u<.36){const k=part(u,0,.36);return {hx:mix(seatX,stepX,k),hy:mix(seatY,standingHipY+size*.09,k),s:mix(seatScale,.78,k),p:blend(seated,oneFoot,k)};}
-        if(u<.70){const k=part(u,.36,.70);return {hx:mix(stepX,outsideX,k),hy:mix(standingHipY+size*.09,standingHipY+size*.10,k),s:mix(.78,1,k),p:blend(oneFoot,crouch,k)};}
-        const k=part(u,.70,1);return {hx:outsideX,hy:mix(standingHipY+size*.10,standingHipY,k),s:1,p:blend(crouch,neutral,k)};
-      };
-      if(scene) {
-        const elapsed=now-scene.start;
-        if(scene.kind==='exit') {
-          const q=clamp(elapsed/2400);
-          // Door opens first; only then do legs emerge, then the torso rises.
-          door=part(q,.07,.23)*(1-part(q,.73,.86));
-          carOpacity=1-part(q,.88,1); carOffset=carW*.8*part(q,.88,1);
-          const v=exitPose(clamp((q-.23)/.48));
-          hipX=v.hx; hipY=v.hy; scale=v.s; angles=v.p; direction=-1;
-          opacity=q<.12?0:1;
-          if(q>.71){const k=part(q,.71,1);hipX=mix(outsideX,runX+size*36/64,k);hipY=mix(standingHipY,runY+size*34/64,k);running=Math.abs(runX+size*36/64-outsideX)>2;direction=runX+size*36/64>outsideX?1:-1;}
-          if(q>=1){scene=null;hipX=null;hipY=null;angles=neutral;scale=1;carOpacity=0;opacity=1;}
+    };
+    const sceneFrame = (i, elapsed, g) => {
+      const v = base(g), t = phase.target;
+      resetFx();
+      v.medal = false;
+      if (i === 1) {
+        // Enter from the bottom-right, sweep along the bottom toward the left, then suddenly drift inward and hit the title.
+        const cx = clamp(t.x - g.cw * 4 / 144, 0, g.w - g.cw);
+        const cy = t.y - g.cw * 51 / 144;
+        const halfW = g.cw / 2, halfH = g.cw * 38 / 144;
+        const edge = Math.hypot(halfW, halfH) + 5;
+        const end = { x: cx + halfW, y: cy + halfH };
+        const laneY = clamp(g.h * .84, g.nav + halfH + 16, g.h - halfH - 12);
+        const start = { x: g.w + halfW + 18, y: g.h + edge };
+        const laneStart = { x: clamp(g.w - halfW - 10, halfW, g.w - halfW), y: laneY };
+        const laneMid = { x: clamp(g.w * .46, halfW, g.w - halfW), y: laneY - 3 };
+        const laneLeft = { x: clamp(g.w * .20, halfW + 8, g.w - halfW), y: laneY + 2 };
+        const placeCar = (x, y, rotation) => {
+          v.carX = x - halfW; v.carY = y - halfH; v.carRot = rotation;
+        };
+        v.carOpacity = 1; v.opacity = 0; v.skid = 0;
+        const entryEnd = 760, sweepEnd = 1650, hit = 2360;
+        if (elapsed < entryEnd) {
+          const u = clamp(elapsed / entryEnd);
+          const x = mix(start.x, laneStart.x, ease(u));
+          const y = mix(start.y, laneStart.y, 1 - (1 - u) * (1 - u));
+          placeCar(x, y, mix(82, 0, part(u, .25, 1)));
+          v.wheel = -760 * u;
+        } else if (elapsed < sweepEnd) {
+          const u = clamp((elapsed - entryEnd) / (sweepEnd - entryEnd));
+          const q = 1 - u;
+          const c1 = { x: clamp(g.w * .74, halfW, g.w - halfW), y: laneY - 5 };
+          const c2 = { x: clamp(g.w * .34, halfW, g.w - halfW), y: laneY + 4 };
+          const x = q*q*q*laneStart.x + 3*q*q*u*c1.x + 3*q*u*u*c2.x + u*u*u*laneLeft.x;
+          const y = q*q*q*laneStart.y + 3*q*q*u*c1.y + 3*q*u*u*c2.y + u*u*u*laneLeft.y;
+          const slide = Math.sin(Math.PI * u) * 8;
+          placeCar(x, y + slide * .18, mix(0, 180, u));
+          v.wheel = -760 - 1040 * u;
+        } else if (elapsed < hit) {
+          // Sudden inward drift from the lower middle into the title.
+          const u = clamp((elapsed - sweepEnd) / (hit - sweepEnd)), q = 1 - u;
+          const driftStart = { x: mix(laneLeft.x, laneMid.x, .56), y: mix(laneLeft.y, laneMid.y, .42) };
+          const c1 = {
+            x: clamp(g.w * .40, halfW, g.w - halfW),
+            y: clamp(g.h * .67, g.nav + halfH, g.h - halfH)
+          };
+          const c2 = {
+            x: clamp(end.x + Math.min(g.w * .12, 88), halfW, g.w - halfW),
+            y: clamp(end.y - Math.min(g.h * .06, 36), g.nav + halfH, g.h - halfH)
+          };
+          const x = q*q*q*driftStart.x + 3*q*q*u*c1.x + 3*q*u*u*c2.x + u*u*u*end.x;
+          const y = q*q*q*driftStart.y + 3*q*q*u*c1.y + 3*q*u*u*c2.y + u*u*u*end.y;
+          const dx = 3*q*q*(c1.x-driftStart.x) + 6*q*u*(c2.x-c1.x) + 3*u*u*(end.x-c2.x);
+          const dy = 3*q*q*(c1.y-driftStart.y) + 6*q*u*(c2.y-c1.y) + 3*u*u*(end.y-c2.y);
+          const heading = Math.atan2(dy, dx) * 180 / Math.PI;
+          const slide = -26 * Math.sin(Math.PI * part(u, 0, .78));
+          placeCar(x, y, mix(heading + 180 + slide, 0, part(u, .8, 1)));
+          v.drifting = true;
+          v.wheel = -1800 - 900 * u;
         } else {
-          const q=clamp(elapsed/2200);
-          carOpacity=part(q,0,.13)*(1-part(q,.88,1)); carOffset=carW*.8*part(q,.88,1);
-          door=part(q,.12,.28)*(1-part(q,.72,.85)); direction=1;
-          if(q<.34){const k=part(q,0,.34);x=mix(scene.from.x,outsideX-size*28/64,k);y=mix(scene.from.y,baseY,k);running=true;direction=x>=scene.from.x?1:-1;}
-          else {const v=exitPose(1-part(q,.34,.72));hipX=v.hx;hipY=v.hy;scale=v.s;angles=v.p;opacity=1-part(q,.72,.82);direction=-1;}
-          if(q>=1){scene=null;track.dataset.active='false';runner.dataset.running='false';current=null;lastX=null;return;}
+          const recoil = Math.sin(Math.PI * part(elapsed, hit, 2370)) * 11;
+          v.carX = cx + recoil; v.carY = cy + recoil * .2;
+          v.carRot = recoil * .45; v.wheel = -2700;
+          impact(i); sparks('crash', { x: cx + g.cw * 4 / 144, y: t.y }, (elapsed - hit) / 620);
+          v.door = part(elapsed, 2380, 2730) * (1 - part(elapsed, 3540, 3810));
+          if (elapsed >= 2380) {
+            exitPose(v, g, cx, cy, part(elapsed, 2730, 3540));
+            v.opacity = part(elapsed, 2380, 2550);
+          }
+          if (elapsed > 3540) {
+            const from = { x: v.x, y: v.y };
+            travel(v, from, g.park, (elapsed - 3540) / 930);
+            const depart = part(elapsed, 3850, 4550);
+            v.carOpacity = 1 - depart; v.carX = cx + g.cw * depart;
+            v.carY = cy + 15 * depart; v.wheel -= 500 * depart;
+          }
         }
       } else {
-        if(Math.abs(delta)>.25)lastMotion=now;
-        if(lastX!==null && Math.abs(x-lastX)>.05)direction=x>lastX?1:-1;
-        running=now-lastMotion<150;
+        // Hand props are attached to the existing articulated SVG arm.
+        const action = i === 2 ? { x: 7, y: 17 } : i === 3 ? { x: 9, y: 15 } : { x: 34, y: 26 };
+        const at = i === 4
+          ? { x: clamp(t.x + g.size * .32, 0, g.w - g.size), y: clamp(t.y + g.size * .10, g.nav + 1, g.h - g.size) }
+          : { x: clamp(t.x - g.size * action.x / 64, 0, g.w - g.size), y: clamp(t.y - g.size * action.y / 64, g.nav + 1, g.h - g.size) };
+        if (elapsed < 720) travel(v, phase.from || g.park, at, elapsed / 720);
+        else { v.x = at.x; v.y = at.y; v.direction = -1; }
+        if (i === 2) {
+          v.prop = elapsed >= 620 && elapsed < 1900 ? 'hammer' : 'none';
+          if (elapsed >= 720 && elapsed < 1900) {
+            if (elapsed < 1180) {
+              const u = part(elapsed, 720, 1180);
+              v.angles = [...crouch];
+              v.angles[0] = mix(-26, -44, u);
+              v.angles[1] = mix(-14, 24, u);
+              v.angles[2] = mix(52, 76, u);
+              v.angles[3] = mix(35, 74, u);
+              v.angles[4] = mix(23, 82, u);
+              v.angles[5] = mix(-22, -148, u);
+              v.angles[6] = mix(28, 34, u);
+            } else if (elapsed < 1470) {
+              const u = part(elapsed, 1180, 1470);
+              v.angles = [...neutral];
+              v.angles[0] = mix(-44, 8, u);
+              v.angles[1] = mix(24, -34, u);
+              v.angles[2] = mix(76, 12, u);
+              v.angles[3] = mix(74, 94, u);
+              v.angles[4] = mix(82, -12, u);
+              v.angles[5] = mix(-148, 72, u);
+              v.angles[6] = mix(34, -18, u);
+            } else {
+              const u = part(elapsed, 1470, 1900);
+              v.angles = [...neutral];
+              v.angles[0] = mix(8, 0, u);
+              v.angles[1] = mix(-34, -9, u);
+              v.angles[2] = mix(12, 0, u);
+              v.angles[3] = mix(94, 0, u);
+              v.angles[4] = mix(-12, 12, u);
+              v.angles[5] = mix(72, -8, u);
+              v.angles[6] = mix(-18, 0, u);
+            }
+          }
+          if (elapsed >= 1360) { impact(i); sparks('hammer', {x: at.x + g.size * 3 / 64, y: at.y + g.size * 13 / 64}, (elapsed - 1360) / 520); }
+          if (elapsed >= 1900) travel(v, at, g.park, (elapsed - 1900) / 560);
+        } else if (i === 3) {
+          v.prop = elapsed >= 660 && elapsed < 2090 ? 'torch' : 'none';
+          if (elapsed >= 720 && elapsed < 2090) {
+            if (elapsed < 1100) {
+              const u = part(elapsed, 720, 1100);
+              v.angles = [...neutral];
+              v.angles[4] = mix(12, 28, u);
+              v.angles[5] = mix(-8, -65, u);
+              v.angles[6] = mix(0, 11, u);
+            } else if (elapsed < 1710) {
+              const u = part(elapsed, 1100, 1710);
+              v.angles = [...neutral];
+              v.angles[4] = mix(28, 2, u);
+              v.angles[5] = mix(-65, 24, u);
+              v.angles[6] = mix(11, -9, u);
+            } else {
+              const u = part(elapsed, 1710, 2090);
+              v.angles = [...neutral];
+              v.angles[4] = mix(2, 12, u);
+              v.angles[5] = mix(24, -8, u);
+              v.angles[6] = mix(-9, 0, u);
+            }
+          }
+          if (elapsed >= 1110) { impact(i); flame(t, (elapsed - 1110) / 1110); }
+          if (elapsed >= 2090) travel(v, at, g.park, (elapsed - 2090) / 650);
+        } else {
+          if (elapsed >= 720 && elapsed < 1930) {
+            v.angles = [...neutral]; v.angles[5] = mix(-8, -104, part(elapsed, 720, 1080));
+            if (elapsed >= 1550) v.angles[5] = mix(-104, -8, part(elapsed, 1550, 1930));
+          }
+          if (elapsed >= 1080 && elapsed < 1750) { impact(i); flyMedals(t, v, g, (elapsed - 1080) / 670); }
+          v.medal = elapsed >= 1750;
+          if (elapsed >= 1930) travel(v, at, g.park, (elapsed - 1930) / 720);
+        }
       }
-      // The transform origin is the hip, so bending/sitting doesn't float the figure.
-      const pivotX=size*(direction===-1?36:28)/64, pivotY=size*34/64;
-      if(hipX!==null){x=hipX-pivotX;y=hipY-pivotY;}
-      set('--runner-x',`${x}px`);set('--runner-y',`${y}px`);set('--runner-scale',scale);
-      set('--runner-pivot',`${pivotX}px ${pivotY}px`);
-      set('--car-x',`${carX+carOffset}px`);set('--car-opacity',carOpacity);
-      set('--race-wheel-angle',`${carOffset / (carW * 13.3 / 144) * 180 / Math.PI}deg`);
-      set('--door-scale',Math.max(.12,1-door*.88));set('--door-skew',`${-door*17}deg`);
-      runner.style.opacity=String(opacity);runner.style.setProperty('--runner-direction',direction);
-      runner.dataset.running=String(running);pose(angles);
-      current={x,y};lastX=x;
-      if(scene || running) schedule();
+      draw(v, g);
     };
-    const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;
-    sections.forEach(s=>ro?.observe(s));
-    window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
-    reduced.addEventListener('change',schedule);schedule();
-    return ()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);reduced.removeEventListener('change',schedule);ro?.disconnect();cancelAnimationFrame(raf);};
-  },[]);
-
+    const entryFrame = (elapsed, g) => {
+      const v = base(g), cx = g.car.x, cy = g.car.y;
+      v.carX = cx + g.cw * (1 - part(elapsed, 0, 390)); v.carY = cy;
+      v.carOpacity = part(elapsed, 0, 390); v.door = part(elapsed, 320, 640) * (1 - part(elapsed, 1440, 1630));
+      v.wheel = -360 * part(elapsed, 0, 390);
+      if (elapsed < 640) {
+        const end = exitPose({...v}, g, cx, cy, 1);
+        travel(v, phase.from || g.park, end, elapsed / 640);
+      } else {
+        exitPose(v, g, cx, cy, 1 - part(elapsed, 640, 1440));
+        v.opacity = 1 - part(elapsed, 1370, 1510);
+      }
+      if (elapsed >= 1630) { v.carX = cx + (g.cw + g.w - cx) * part(elapsed, 1630, 2210); v.carOpacity = 1 - part(elapsed, 2030, 2210); v.wheel += 720 * part(elapsed, 1630, 2210); }
+      draw(v, g);
+    };
+    const startScroll = (next, now) => {
+      if (next >= 1 && next <= 4) { setStage(next, 'pending'); clearEffect(next); }
+      phase = { kind: 'scroll', next, start: now, y: window.scrollY, from: current };
+      lock(true); schedule();
+    };
+    const finish = () => {
+      phase = null; lock(false); resetFx();
+      if (active === 0 || active === 5 || reduced.matches) hide();
+      else draw(base(geometry()), geometry());
+      if (queued !== null) { const n = queued; queued = null; go(n); }
+    };
+    const go = next => {
+      next = clamp(next, 0, 5);
+      if (phase || next === active) return;
+      clearTimeout(settleTimer);
+      if (reduced.matches) { active = next; scroll(topOf(next)); setStage(next, 'ready'); hide(); return; }
+      if (next === 5 && active >= 1 && active <= 4) {
+        phase = {kind: 'entry', next, start: performance.now(), from: current, pin: window.scrollY}; lock(true); schedule();
+      } else startScroll(next, performance.now());
+    };
+    function frame(now) {
+      raf = 0;
+      if (disposed || reduced.matches) return;
+      const g = geometry();
+      if (!phase) { if (active > 0 && active < 5) draw(base(g), g); else hide(); return; }
+      const elapsed = now - phase.start;
+      if (phase.kind === 'scroll') {
+        const q = clamp(elapsed / 380); scroll(mix(phase.y, topOf(phase.next), ease(q)));
+        if (active > 0 && active < 5 && phase.next > 0 && phase.next < 5) {
+          const v = base(g); travel(v, phase.from || g.park, {x: g.park.x - 35 * Math.sin(q * Math.PI), y: g.park.y}, q); draw(v, g);
+        } else hide();
+        if (q >= 1) {
+          active = phase.next; scroll(topOf(active));
+          if (active === 0 || active === 5) { finish(); return; }
+          setStage(active, 'playing');
+          phase = {kind: 'scene', start: now, from: current || g.park, target: titleTarget(active, g), pin: window.scrollY};
+        }
+      } else if (phase.kind === 'scene') {
+        sceneFrame(active, elapsed, g);
+        if (elapsed >= lengths[active]) { setStage(active, 'ready'); finish(); return; }
+      } else if (phase.kind === 'entry') {
+        entryFrame(elapsed, g);
+        if (elapsed >= 2240) { hide(); startScroll(5, now); }
+      }
+      schedule();
+    }
+    const move = (dir, amount = Infinity) => {
+      if (phase) return true;
+      const y = window.scrollY, edge = dir > 0 ? bottomOf(active) : topOf(active);
+      const distance = (edge - y) * dir;
+      if (distance > 3) {
+        // Allow natural scrolling within tall mobile sections; stop at the page edge.
+        if (amount < distance) return false;
+        scroll(edge); return true;
+      }
+      if ((dir > 0 && active === 5) || (dir < 0 && active === 0)) return false;
+      go(active + dir); return true;
+    };
+    const modal = () => !!document.querySelector('.project-modal');
+    const wheel = e => {
+      if (reduced.matches || modal() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (phase) { e.preventDefault(); return; }
+      const n = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      if (Math.abs(n) < 2) return;
+      if (performance.now() - lastWheel < 170) { e.preventDefault(); return; }
+      if (move(Math.sign(n), Math.abs(n))) { e.preventDefault(); lastWheel = performance.now(); }
+    };
+    const touchStart = e => { if (e.touches.length === 1) gesture = {x: e.touches[0].clientX, y: e.touches[0].clientY, edge: false, dir: 0}; };
+    const touchMove = e => {
+      if (reduced.matches || modal() || e.touches.length !== 1 || !gesture) return;
+      if (phase) { if(e.cancelable) e.preventDefault(); return; }
+      const d = gesture.y - e.touches[0].clientY, x = gesture.x - e.touches[0].clientX;
+      if (Math.abs(d) < 9 || Math.abs(d) < Math.abs(x)) return;
+      const dir = Math.sign(d), edge = dir > 0 ? bottomOf(active) : topOf(active);
+      if ((edge - window.scrollY) * dir <= 3 && !(dir > 0 && active === 5) && !(dir < 0 && active === 0)) {
+        gesture.edge = true; gesture.dir = dir; if (e.cancelable) e.preventDefault();
+      }
+    };
+    const touchEnd = e => { if (gesture?.edge && !phase && !reduced.matches && !modal() && Math.abs(gesture.y - (e.changedTouches[0]?.clientY ?? gesture.y)) > 28) go(active + gesture.dir); gesture = null; };
+    const keys = e => {
+      if (reduced.matches || modal() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,button,a,[contenteditable]')) return;
+      const dirs = {ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1, ' ':e.shiftKey?-1:1};
+      if (e.key === 'Escape' && phase?.kind === 'scene') { setStage(active, 'ready'); finish(); return; }
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); if(!phase) go(e.key === 'Home' ? 0 : 5); return; }
+      if (dirs[e.key] && (phase || move(dirs[e.key], e.key.startsWith('Arrow') ? 40 : innerHeight * .8))) e.preventDefault();
+    };
+    const click = e => {
+      if (reduced.matches || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const link = e.target.closest?.('a[href^="#"]');
+      const next = link ? ids.indexOf(link.getAttribute('href').slice(1)) : -1;
+      if (next < 0) return;
+      e.preventDefault(); if (phase) queued = next; else go(next);
+    };
+    const onScroll = () => {
+      if (reduced.matches) return;
+      if (phase) {
+        if (phase.kind !== 'scroll' && Math.abs(window.scrollY - phase.pin) > 2) scroll(phase.pin);
+        return;
+      }
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => { const p = pageAt(); if (p !== active) go(p); }, 110);
+    };
+    const onResize = () => {
+      if (phase?.kind === 'scene') { scroll(topOf(active)); phase.pin = window.scrollY; phase.target = titleTarget(active, geometry()); }
+      schedule();
+    };
+    const configure = () => {
+      phase = null; queued = null; lock(false); clearTimeout(settleTimer); cancelAnimationFrame(raf); raf = 0;
+      root.classList.toggle('journey-scroll-controlled', !reduced.matches);
+      root.classList.toggle('portfolio-cinematic', !reduced.matches);
+      active = pageAt();
+      for (let i=1; i<=4; i++) { setStage(i, 'ready'); clearEffect(i); }
+      if (reduced.matches) { hide(); return; }
+      if (active > 0 && active < 5) { setStage(active, 'pending'); startScroll(active, performance.now()); }
+      else hide();
+    };
+    configure();
+    window.addEventListener('wheel', wheel, {passive:false});
+    window.addEventListener('touchstart', touchStart, {passive:true});
+    window.addEventListener('touchmove', touchMove, {passive:false});
+    window.addEventListener('touchend', touchEnd, {passive:true});
+    window.addEventListener('touchcancel', touchEnd, {passive:true});
+    window.addEventListener('keydown', keys); document.addEventListener('click', click);
+    window.addEventListener('scroll', onScroll, {passive:true}); window.addEventListener('resize', onResize);
+    reduced.addEventListener('change', configure);
+    return () => {
+      disposed = true; clearTimeout(settleTimer); cancelAnimationFrame(raf); lock(false);
+      root.classList.remove('journey-scroll-controlled', 'portfolio-cinematic');
+      for(let i=1; i<=4; i++) { setStage(i,'ready'); clearEffect(i); }
+      window.removeEventListener('wheel', wheel); window.removeEventListener('touchstart', touchStart);
+      window.removeEventListener('touchmove', touchMove); window.removeEventListener('touchend', touchEnd); window.removeEventListener('touchcancel', touchEnd);
+      window.removeEventListener('keydown', keys); document.removeEventListener('click', click);
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); reduced.removeEventListener('change', configure);
+    };
+  }, []);
   return (
     <div className="scroll-runner-track" ref={trackRef} data-active="false" aria-hidden="true">
       <RunnerCar />
@@ -585,7 +890,7 @@ function ScrollRunner() {
               </g>
               {/* White tee, structured black leather, lapels, seams and zipper. */}
               <path d="M26.8 13.8L26.5 18.4Q30 21 33.6 17.9L32.4 13.5Z" fill="#c99e80" />
-              <path d="M25.5 17L30.1 18.8L34 16.8L36.9 33.4L22.8 33.4Z" fill="#e7e8e9" stroke="#a7aaae" strokeWidth=".5" />
+              <path d="M25.5 17L30.1 18.8L34 16.8L36.9 33.4L22.8 33.4Z" fill="#22252c" stroke="#777e88" strokeWidth=".5" />
               <path d="M25.7 16L21 17.9Q18.8 19 18.4 22.3L19.6 32.9L26.3 34.4L28.7 22.2Z" fill="#15171a" stroke="#969ba3" strokeWidth=".8" />
               <path d="M33.2 16L37.4 17.7Q40 19.2 40 22.3L38.1 33.6L31.9 34.5L31 22.1Z" fill="#212428" stroke="#969ba3" strokeWidth=".8" />
               <path d="M25.7 16L23 20.5L26 21.1L24.2 24.1L28.7 28.3L28.7 22.2Z" fill="#41454b" stroke="#a2a6ac" strokeWidth=".5" />
@@ -601,21 +906,99 @@ function ScrollRunner() {
                 <path d="M35.4 21.4L41.9 27.3" stroke="#666c75" strokeWidth=".8" />
                 <path d="M44 32.9L47 34.2" stroke="#b9bdc5" strokeWidth=".8" />
                 <path d="M45.6 34.8L47.2 37" stroke="#e0b495" strokeWidth="3.5" />
+                <g className="hero-hammer">
+                  <path d="M45.5 39.5L64 15.5" stroke="#131313" strokeWidth="6.2" />
+                  <path d="M45.5 39.5L64 15.5" stroke="#b37a45" strokeWidth="3.5" />
+                  <path d="M45.5 39.5L49.7 34.2" stroke="#25262a" strokeWidth="5.2" />
+                  <path d="M55 8.5L73 19.5L67.5 29.5L49.5 18.8Z" fill="#7f8793" stroke="#edf1f5" strokeWidth=".95" />
+                  <path d="M54.8 11L70.5 20.5" stroke="#f8f8f8" strokeWidth="1.2" />
+                  <path d="M49.5 18.8L67.5 29.5L64.7 32.2L46.7 21.7Z" fill="#2f333a" />
+                  <path d="M64.2 11.5L69.8 14.8" stroke="#2a2d32" strokeWidth="2.2" strokeLinecap="round" />
+                </g>
+                <g className="hero-torch">
+                  <path d="M46 38L57 27" stroke="#101114" strokeWidth="4.5" />
+                  <path d="M46 38L57 27" stroke="#ad7842" strokeWidth="2.9" />
+                  <path d="M54 27L59 29L63 23L58 20Z" fill="#49464a" stroke="#c3b09b" strokeWidth=".6" />
+                  <g className="torch-flame">
+                    <path d="M59 25Q52 21 58 15Q59 19 61 15Q63 11 63 8Q69 16 65 23Q63 26 59 25Z" fill="#ff5220" />
+                    <path d="M60 24Q57 21 61 18L63 14Q66 20 62 24Z" fill="#ffdd55" />
+                  </g>
+                </g>
               </g>
-              {/* Angular face, swept-back quiff, and slim black sunglasses. */}
-              <path d="M24.1 6.7Q27.7 3.2 33.9 5.7L35.5 9.2L37 11.6L35.4 12.5L35.1 14.4L31.6 16.3L27 14.7L24 11Z" fill="#e2b99b" stroke="#b18b75" strokeWidth=".55" />
-              <path d="M24.7 10.2Q22.5 7 24.1 4.1Q26.1 1.1 29.6 2.1Q33.6 .1 36 3.3L37.7 5.1L33.6 6L30 5.2L27.2 7L26 11.2Z" fill="#18191d" stroke="#858991" strokeWidth=".65" />
-              <path d="M25.8 4.5Q29 2.7 33.9 3.7" stroke="#62666e" strokeWidth=".65" />
-              <path d="M25.5 10Q23.4 8.6 23.6 11.4Q24.1 13 26 12.1" fill="#d3a98c" stroke="#ab826b" strokeWidth=".45" />
-              <path d="M28 9.1L35.6 8.9L35.2 11.5L30.4 11.6L29.3 10.5Z" fill="#101216" stroke="#868b93" strokeWidth=".55" />
-              <path d="M25.5 9.9L29.1 9.4M31.2 9.5L34.3 9.4" stroke="#626b77" strokeWidth=".6" />
-              <path d="M30.2 14Q32.6 14.6 34.2 13.6" stroke="#8f6252" strokeWidth=".65" />
-              <path d="M27.3 13.3L28.1 14.8L31.6 16.3L34.7 14.7" stroke="#473b35" strokeOpacity=".65" strokeWidth=".65" />
+              <g className="hero-worn-medals">
+                <path d="M25 16L29 26L34 16" stroke="#b92c37" strokeWidth="1.7" />
+                <path d="M27 16L32 27L35 16" stroke="#507bd0" strokeWidth="1.5" />
+                <circle cx="29" cy="26" r="2.1" fill="#ffc85b" stroke="#fff0ba" strokeWidth=".5" />
+                <circle cx="32" cy="27" r="2" fill="#d68a4a" stroke="#ffd6aa" strokeWidth=".5" />
+              </g>
+              {/* Anime-inspired swept-back layered hair, amber eye and sharp jaw. */}
+              <g transform="translate(29 14) scale(1.12) translate(-29 -14)">
+                {/* Low tied hair behind the head, with individual loose strands. */}
+                <path d="M24.8 8.8Q18.3 8 18.4 13Q18 16 14.4 17Q20 18.3 23.4 14.8L26.5 11Z" fill="#131419" stroke="#65616a" strokeWidth=".55" />
+                <path d="M24.9 11Q20.2 10.1 20.6 13.6L17.9 16" stroke="#68646d" strokeWidth=".55" />
+                <path d="M23.5 10.9L25.3 12" stroke="#a6a2aa" strokeWidth="1" />
+                {/* Angular profile, exposed eye and short beard. */}
+                <path d="M24.8 5.6Q30.3 2.5 34.7 6.1L35.5 9.5L38 11.3L35.8 12.3L35.4 14.2L33 16.8L28.2 15.4L25.5 12.7L23.8 9.5Z" fill="#e7b48e" stroke="#95664f" strokeWidth=".55" />
+                <path d="M26.2 11.5L28.3 14.7L33 16.8L35.4 14.2L33.5 15L30.2 14.7Z" fill="#ae785d" />
+                <path d="M30.6 8.7Q32.8 7.6 35 8.7" stroke="#32241f" strokeWidth=".85" />
+                <path d="M30.8 9.6L35.3 9L33.7 11L31.7 10.8Z" fill="#faf0d9" stroke="#51372c" strokeWidth=".45" />
+                <ellipse cx="33.5" cy="9.8" rx=".85" ry="1" fill="#d9a13d" />
+                <path d="M33.6 9.2v1.2" stroke="#30231c" strokeWidth=".6" />
+                <path d="M32.1 13.1Q34.1 12.4 35.1 13.2M32.5 14.3L34.4 14" stroke="#4d342c" strokeWidth=".65" />
+                <path d="M28.3 14.1L29.4 15.5L32.7 17L34.4 15.1L32.2 15.7L30.5 14.8Z" fill="#3b2926" />
+                {/* Layered, windswept black hair based on the uploaded hero. */}
+                <path d="M24.5 11.5Q20.8 8.3 22.5 4.7Q24.1 1 28.3 1.7Q33.1 -1 36.3 2.6L38.7 4.1L35.9 4.4L39.1 6.3Q35.6 6.7 32.6 4.9Q30.4 7.7 29.8 11.1L27.7 8.2Q25.5 10 26.5 13.3Z" fill="#15151a" stroke="#77737b" strokeWidth=".5" />
+                <path d="M23.5 6.7Q24.7 2.5 30.5 2.5M25.4 5.2Q30.8 1.2 35.7 3.9M31 3Q33.8 3.2 36.9 5.5" stroke="#77717b" strokeWidth=".48" />
+                <path d="M29.9 5.7Q27.8 9.1 28.4 12.3M25 7.3Q23.7 10 25.2 12.4" stroke="#56515c" strokeWidth=".55" />
+                <path d="M25.6 10.4Q23.8 9.1 24 11.3Q24.4 13 26.1 12.4" fill="#d29c79" stroke="#94664e" strokeWidth=".45" />
+              </g>
             </g>
           </g>
         </svg>
       </div>
       <RunnerCar foreground />
+      <div className="scene-impact-fx">
+        <svg viewBox="-65 -65 130 130" aria-hidden="true">
+          <circle className="impact-ring" r="19" fill="none" stroke="#fff3bb" strokeWidth="1.7" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <g key={i} transform={`rotate(${i * 30})`}>
+              <path className="impact-ray" d="M0 -19L-1.8 -32L0 -51L2 -32Z" fill={i % 3 === 0 ? '#fff5d7' : '#ffb84f'} />
+              <rect className="impact-chip" x="-2" y={-36 - (i % 3) * 7} width="4" height="4" rx=".5" fill={i % 2 ? '#ffcf80' : '#fff'} transform={`rotate(${i * 17})`} />
+            </g>
+          ))}
+        </svg>
+      </div>
+      <div className="scene-fire-fx">
+        <svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="fireRibbon" x1="0" x2="1">
+              <stop offset="0" stopColor="#ff5a1f" />
+              <stop offset=".45" stopColor="#ff9d1e" />
+              <stop offset="1" stopColor="#ffe88d" />
+            </linearGradient>
+          </defs>
+          <path className="fire-sweep-shadow" d="M6 81Q42 50 89 63T172 58T252 66T314 48L314 92L6 92Z" />
+          <path className="fire-sweep-core" d="M4 76Q30 38 67 47T131 38T203 44T316 28Q297 54 306 72Q257 58 222 71T136 71T59 86T4 76Z" fill="url(#fireRibbon)" />
+          <path className="fire-sweep-tip" d="M14 80Q38 59 65 64T124 57T190 64T306 48" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <circle key={`ember-${i}`} className="fire-ember" cx={18 + i * 24} cy={76 - (i % 3) * 9} r={i % 2 ? 3.2 : 2.4} style={{ '--ember-delay': `${i * -90}ms` }} />
+          ))}
+          {Array.from({ length: 5 }, (_, i) => (
+            <ellipse key={`smoke-${i}`} className="fire-smoke" cx={44 + i * 58} cy={23 + (i % 2) * 7} rx={12 + (i % 2) * 2} ry={6 + (i % 2)} style={{ '--smoke-delay': `${i * -170}ms` }} />
+          ))}
+        </svg>
+      </div>
+      {[0, 1].map(i => (
+        <div className={`scene-flying-medal medal-${i}`} key={i}>
+          <svg viewBox="0 0 40 48" aria-hidden="true">
+            <path d="M6 3L16 3L25 25L18 28Z" fill={i ? '#447ac3' : '#d71921'} stroke="#f5f5f5" strokeWidth=".65" />
+            <path d="M24 3H34L22 28L16 25Z" fill={i ? '#83a9ed' : '#f0676c'} stroke="#f5f5f5" strokeWidth=".65" />
+            <circle cx="20" cy="32" r="13" fill={i ? '#b97442' : '#dca638'} stroke="#ffedb2" strokeWidth="1.5" />
+            <circle cx="20" cy="32" r="9.5" fill={i ? '#e6a76f' : '#ffd76f'} stroke="#8d5729" strokeWidth=".7" />
+            <path d="M20 25L22.2 29.5L27 30.3L23.5 33.7L24.4 38.5L20 36.2L15.6 38.5L16.5 33.7L13 30.3L17.8 29.5Z" fill="#fff1bc" />
+          </svg>
+        </div>
+      ))}
     </div>
   );
 }
@@ -818,13 +1201,16 @@ function App() {
       {/* SKILLS */}
       <section id="skills" className="skills-section" data-slide="left">
         <Snow />
-        <Reveal as="h2" className="section-title">Skills &amp; Technologies</Reveal>
+        <h2 className="section-title cinematic-title"><span>Skills &amp; Technologies</span></h2>
+        <div className="scene-content">
         <SkillsExplorer />
+        </div>
       </section>
 
       {/* PROJECTS */}
       <section id="projects" data-slide="right">
-        <Reveal as="h2" className="section-title">Featured Projects</Reveal>
+        <h2 className="section-title cinematic-title"><span>Featured Projects</span></h2>
+        <div className="scene-content">
 
         <div className="projects-grid">
           {projects.map((project, i) => (
@@ -843,11 +1229,13 @@ function App() {
             </Reveal>
           ))}
         </div>
+        </div>
       </section>
 
       {/* EDUCATION */}
       <section id="education" data-slide="left">
-        <Reveal as="h2" className="section-title">Education</Reveal>
+        <h2 className="section-title cinematic-title"><span>Education</span></h2>
+        <div className="scene-content">
 
         <Reveal className="glass-card edu-card">
           <div className="edu-icon">
@@ -885,11 +1273,13 @@ function App() {
             <small>CGPA</small>
           </div>
         </Reveal>
+        </div>
       </section>
 
       {/* ACHIEVEMENTS */}
       <section id="achievements" data-slide="right">
-        <Reveal as="h2" className="section-title">Achievements</Reveal>
+        <h2 className="section-title cinematic-title"><span>Achievements</span></h2>
+        <div className="scene-content">
 
         <div className="achievements-grid">
           <Reveal className="glass-card" delay={0}>
@@ -901,6 +1291,7 @@ function App() {
             <h3>🥉 HaccVerse'25</h3>
             <p>Secured 3rd Place in Open Innovation Category.</p>
           </Reveal>
+        </div>
         </div>
       </section>
 

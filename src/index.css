@@ -509,9 +509,10 @@ section[data-slide="right"] { --slide-x: clamp(48px, 12vw, 150px); }
 /* ===== ONE CHARACTER: CAR EXIT / RUN / CAR ENTRY ===== */
 .scroll-runner-track { position:fixed; inset:0; z-index:35; pointer-events:none; user-select:none; visibility:hidden; overflow:hidden; }
 .scroll-runner-track[data-active="true"] { visibility:visible; }
-.scroll-runner { position:absolute; top:0; left:0; width:var(--runner-size,128px); height:var(--runner-size,128px); transform-origin:var(--runner-pivot,50% 53%); transform:translate3d(var(--runner-x,0px),var(--runner-y,0px),0) scale(var(--runner-scale,1)); --runner-direction:1; --stride:.42s; will-change:transform; opacity:0; }
-.journey-car { position:absolute; top:0; left:0; width:var(--car-width,220px); transform:translate3d(var(--car-x,0px),var(--car-y,0px),0); opacity:var(--car-opacity,0); will-change:transform,opacity; }
+.scroll-runner { position:absolute; top:0; left:0; width:var(--runner-size,108px); height:var(--runner-size,108px); transform-origin:var(--runner-pivot,50% 53%); transform:translate3d(var(--runner-x,0px),var(--runner-y,0px),0) scale(var(--runner-scale,1)); --runner-direction:1; --stride:.42s; will-change:transform; opacity:0; }
+.journey-car { position:absolute; top:0; left:0; width:var(--car-width,178px); transform:translate3d(var(--car-x,0px),var(--car-y,0px),0) rotate(var(--car-rotation,0deg)); opacity:var(--car-opacity,0); will-change:transform,opacity; }
 .journey-car svg { display:block; width:100%; height:auto; overflow:visible; }
+.scroll-runner-track[data-drifting="true"] .journey-car-back { filter: drop-shadow(-10px 10px 10px rgba(0,0,0,.18)); }
 .journey-door { transform-origin:0 0; transform:scaleX(var(--door-scale,1)) skewY(var(--door-skew,0deg)); }
 .runner-figure { display:block; width:100%; height:100%; overflow:visible; transform:scaleX(var(--runner-direction)); }
 .runner-speed { opacity:0; }
@@ -567,3 +568,98 @@ section[data-slide="right"] { --slide-x: clamp(48px, 12vw, 150px); }
 /* Animation-gated page navigation. The old section remains visible until the journey finishes. */
 html.journey-scroll-controlled { scroll-snap-type: none; scroll-behavior: auto; scrollbar-gutter: stable; }
 html.journey-scroll-locked { overflow-y: hidden; overscroll-behavior-y: none; }
+
+/* Small graphite sports coupe and anime-inspired hero. */
+.runner-figure { filter: drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
+.journey-car svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+
+/* ===== CINEMATIC SECTION TITLE SCENES ===== */
+/* The layout stays reserved during each stunt; only the details are gated. */
+.cinematic-title { position: relative; isolation: isolate; }
+.cinematic-title::before { transform: none; }
+.cinematic-title > span { display: inline-block; }
+.scene-content { min-width: 0; }
+.portfolio-cinematic section[data-scene-stage="pending"] > .scene-content,
+.portfolio-cinematic section[data-scene-stage="playing"] > .scene-content {
+  visibility: hidden; opacity: 0; pointer-events: none;
+}
+.portfolio-cinematic section[data-scene-stage="ready"] > .scene-content {
+  visibility: visible; opacity: 1;
+  transition: opacity .5s var(--ease);
+}
+.portfolio-cinematic section[data-scene-stage="playing"] .edu-cgpa,
+.portfolio-cinematic section[data-scene-stage="pending"] .edu-cgpa { --deg: 0deg !important; }
+/* Existing Reveal cards are animated after the gate, rather than while hidden. */
+.portfolio-cinematic section[data-scene-stage="pending"] .scene-content .reveal,
+.portfolio-cinematic section[data-scene-stage="playing"] .scene-content .reveal {
+  opacity: 0; transform: translateX(var(--slide-x, 0px)); transition: none;
+}
+.portfolio-cinematic section[data-scene-stage="ready"] .scene-content .reveal.in {
+  opacity: 1; transform: none;
+}
+html.cinematic-busy { overscroll-behavior-y: none; }
+.cinematic-title[data-impact="crash"] > span { animation: title-crash .65s ease-out both; }
+.cinematic-title[data-impact="hammer"] > span { animation: title-hammer .6s ease-out both; }
+.cinematic-title[data-impact="fire"] > span { animation: title-burn 1.1s ease-in-out both; }
+.cinematic-title[data-impact="medal"] > span { animation: title-medal .75s ease-out both; }
+@keyframes title-crash {
+  0%, 100% { transform: none; color: var(--text); text-shadow: none; }
+  10% { transform: translateX(-13px) rotate(-2deg) scale(.96); color: #ffb2a6; text-shadow: 3px 2px #e42929, -3px -1px #fff; }
+  25% { transform: translateX(8px) rotate(1deg); }
+  42% { transform: translateX(-5px) rotate(-.5deg); }
+  60% { transform: translateX(3px); }
+}
+@keyframes title-hammer {
+  0%, 100% { transform: none; text-shadow: none; }
+  10% { transform: translate(-9px, 13px) scale(.93, .8) rotate(-2deg); color: #fff0b7; text-shadow: 3px 4px #cf873e; }
+  27% { transform: translate(7px,-4px) scale(1.06, 1.07); }
+  46% { transform: translate(-3px, 3px) rotate(.4deg); }
+  62% { transform: translate(2px,-1px); }
+}
+@keyframes title-burn {
+  0%, 100% { color: var(--text); text-shadow: none; }
+  18% { color: #ffd58e; text-shadow: 0 0 10px #ff7f23; }
+  40%, 68% { color: #ffb64f; text-shadow: 0 0 10px #ff6a00, 0 0 24px #e43d11, 0 0 38px rgba(255,161,46,.45); }
+  82% { color: #f8d9b8; text-shadow: 0 0 8px #9e4f31; }
+}
+@keyframes title-medal {
+  0%,100% { transform: none; color: var(--text); text-shadow: none; }
+  25% { transform: translateY(-3px) scale(1.035); color: #ffdc87; text-shadow: 0 0 18px #d9a341; }
+  60% { transform: translateY(2px); }
+}
+/* Props live inside the original articulated SVG: they move with the hand. */
+.hero-hammer, .hero-torch, .hero-worn-medals { display: none; }
+.scroll-runner-track[data-prop="hammer"] .hero-hammer,
+.scroll-runner-track[data-prop="torch"] .hero-torch,
+.scroll-runner-track[data-wearing-medal="true"] .hero-worn-medals { display: inline; }
+.torch-flame { transform-box: fill-box; transform-origin: center bottom; animation: flame-flicker .24s ease-in-out infinite alternate; }
+@keyframes flame-flicker { 0% { transform: scale(.94, .84) skewX(-7deg); } 100% { transform: scale(1.06, 1.04) skewX(5deg); } }
+.scene-impact-fx, .scene-fire-fx, .scene-flying-medal { position: absolute; pointer-events: none; display: none; }
+.scene-impact-fx { left: var(--impact-x, 0px); top: var(--impact-y, 0px); width: 110px; height: 110px; transform: translate(-50%, -50%) scale(calc(.35 + var(--impact-progress, 0) * 1.45)); opacity: calc(1 - var(--impact-progress, 0)); }
+.scene-impact-fx svg, .scene-fire-fx svg, .scene-flying-medal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.scroll-runner-track[data-fx="crash"] .scene-impact-fx,
+.scroll-runner-track[data-fx="hammer"] .scene-impact-fx { display: block; }
+.scroll-runner-track[data-fx="crash"] .scene-impact-fx { filter: drop-shadow(0 0 9px #ed5a30); }
+.scroll-runner-track[data-fx="hammer"] .scene-impact-fx { width: 85px; height: 85px; }
+.impact-ring { transform: scale(calc(.65 + var(--impact-progress, 0) * 2.2)); }
+.scene-fire-fx { left: var(--fire-x, 0px); top: var(--fire-y, 0px); width: var(--fire-width, 0px); height: var(--fire-height, 0px); opacity: calc(var(--fire-alpha, 0) * .96); filter: drop-shadow(0 0 10px #f8541e) saturate(1.08); }
+.scroll-runner-track[data-fx="fire"] .scene-fire-fx { display: block; }
+.fire-sweep-shadow { fill: rgba(102, 22, 4, .42); }
+.fire-sweep-core, .fire-sweep-tip { transform-box: fill-box; transform-origin: left center; animation: fire-surge .36s ease-in-out infinite alternate; }
+.fire-sweep-core { transform: scaleX(calc(.25 + var(--fire-progress, 0) * .85)); }
+.fire-sweep-tip { fill: none; stroke: #fff3b0; stroke-width: 3.4; stroke-linecap: round; opacity: .82; transform: scaleX(calc(.35 + var(--fire-progress, 0) * .85)); }
+.fire-ember { fill: #ffd66f; filter: drop-shadow(0 0 6px #ff9f36); transform-box: fill-box; transform-origin: center; animation: ember-rise .92s var(--ember-delay, 0ms) linear infinite; }
+.fire-smoke { fill: rgba(89, 63, 56, .38); transform-box: fill-box; transform-origin: center; animation: smoke-drift 1.35s var(--smoke-delay, 0ms) ease-out infinite; }
+@keyframes fire-surge { 0% { transform: translateY(3px) scaleY(.9) skewX(-6deg); } 100% { transform: translateY(-4px) scaleY(1.08) skewX(5deg); } }
+@keyframes ember-rise { 0% { opacity: 0; transform: translateY(8px) scale(.7); } 25% { opacity: .95; } 100% { opacity: 0; transform: translateY(-26px) scale(1.18); } }
+@keyframes smoke-drift { 0% { opacity: 0; transform: translateY(6px) scale(.86); } 30% { opacity: .34; } 100% { opacity: 0; transform: translateY(-19px) translateX(8px) scale(1.24); } }
+.scene-flying-medal { width: 32px; height: 39px; filter: drop-shadow(0 0 5px #ffc565); }
+.scroll-runner-track[data-medal-flight="true"] .scene-flying-medal { display: block; }
+.scene-flying-medal.medal-0 { left: var(--medal-x-0, 0px); top: var(--medal-y-0, 0px); transform: translate(-50%, -50%) scale(var(--medal-scale-0, 1)); }
+.scene-flying-medal.medal-1 { left: var(--medal-x-1, 0px); top: var(--medal-y-1, 0px); transform: translate(-50%, -50%) scale(var(--medal-scale-1, 1)); }
+@media (max-width: 760px) { .scene-impact-fx { width: 80px; height: 80px; } .scene-flying-medal { width: 26px; height: 32px; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-content { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+  .cinematic-title > span { animation: none !important; }
+  .scroll-runner-track { display: none !important; }
+}
