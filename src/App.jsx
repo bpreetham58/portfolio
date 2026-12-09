@@ -133,45 +133,39 @@ const projects = [
     id: 1,
     name: "OpportUnity",
     image: projectPreviews.opportunity,
-    short: "AI-powered job recommendation platform for specially-abled individuals.",
+    short: "An AI-powered job recommendation platform designed for specially-abled individuals.",
     tech: ["React.js", "TailwindCSS", "MongoDB", "Firebase"],
     details: [
-      "Users can specify disabilities, skills, preferred location and salary expectations.",
-      "Government-issued PwD certificate verification.",
-      "AI-powered personalized job matching.",
-      "Built-in resume generator.",
-      "Accessible user interface focused on inclusivity.",
-      "Secure profile management and authentication.",
+      "An AI-powered job recommendation platform designed for specially-abled individuals enabling them to specify multiple disabilities, skills, job preferences, desired location and expected salary for personalized opportunities.",
+      "Job search is enabled only after completing the profile and uploading a valid government-issued PwD certificate.",
+      "Built-in resume generator to help users create professional resumes based on their inputs.",
+      "Implemented unit testing on authentication modules to verify user registration, login and validation logic.",
     ],
   },
   {
     id: 2,
     name: "GatherLink",
     image: projectPreviews.gatherlink,
-    short: "Campus engagement platform connecting clubs and students.",
-    tech: ["React.js", "Node.js", "Express.js", "MongoDB", "Socket.IO"],
+    short: "A centralized campus engagement platform connecting clubs and students through posts, events, certificates and real-time chat.",
+    tech: ["React.js", "Node.js", "MongoDB", "Express.js", "Socket.IO"],
     details: [
-      "Clubs can post stories, highlights and announcements.",
-      "Students can react, comment and bookmark posts.",
-      "Instant downloadable event certificates.",
-      "Real-time chat using Socket.IO.",
-      "JWT authentication and Bcrypt security.",
-      "Centralized dashboard for engagement.",
+      "Clubs can post stories, highlights and news to keep students informed and connected. Students can react, comment and bookmark posts, fostering an active and vibrant campus community.",
+      "Students instantly receive verified, downloadable certificates after attending events.",
+      "Built a secure real-time one-on-one chat with live online/offline status and instant messaging using Socket.IO secured via JWT authentication, Bcrypt.js encryption, MongoDB storage and a responsive UI.",
+      "A centralized dashboard helps clubs and students manage and stay engaged with all activities efficiently.",
     ],
   },
   {
     id: 3,
     name: "FinPredict",
     image: projectPreviews.finpredict,
-    short: "AI-powered financial market prediction system.",
+    short: "A microservices-based financial prediction system integrating real-time financial news with structured market data using NLP and AI techniques.",
     tech: ["Python", "FastAPI", "FinBERT", "Docker", "MongoDB"],
     details: [
-      "Microservices architecture.",
-      "Financial news crawler.",
-      "FinBERT sentiment analysis.",
-      "Financial signal generation.",
-      "REST API architecture.",
-      "Scalable and interpretable market insights.",
+      "Designed a microservices-based financial prediction system integrating real-time financial news with structured market data using NLP and AI techniques.",
+      "Implemented a web crawler to ingest and clean unstructured financial news articles.",
+      "Used FinBERT sentiment analysis and rule-based event extraction to produce structured financial signals.",
+      "Exposed insights through scalable REST APIs enabling transparent and interpretable market analysis.",
     ],
   },
 ];
@@ -391,10 +385,11 @@ function RunnerCar({ foreground = false }) {
             <path d="M132 40L139 41V44L132 43Z" fill="#ff3448" />
             <path d="M95 47L108 43L105 53H95Z" fill="#0e1116" stroke="#7c8694" strokeWidth=".6" />
             {[28,116].map(x => (
-              <g key={x}>
-                <circle cx={x} cy="57" r="13.3" fill="#0d0f13" stroke="#777e88" strokeWidth=".8" />
-                <circle cx={x} cy="57" r="9.3" fill="#232831" stroke="#bdc5d1" strokeWidth=".8" />
-                <g transform={`translate(${x} 57)`}>
+              <g key={x} transform={`translate(${x} 57)`}>
+                {x === 28 && <ellipse className="front-tire-tread" cx="-2" cy="0" rx="11" ry="13.3" fill="#111419" stroke="#777e88" strokeWidth=".8" />}
+                <g className={x === 28 ? "front-wheel-steer" : undefined}>
+                  <circle r="13.3" fill="#0d0f13" stroke="#777e88" strokeWidth=".8" />
+                  <circle r="9.3" fill="#232831" stroke="#bdc5d1" strokeWidth=".8" />
                   <path d="M4 -5Q7 -2 5 2" stroke="#e22c37" strokeWidth="2.6" strokeLinecap="round" />
                   <g className="race-wheel-spokes">
                     {Array.from({ length: 5 }, (_, i) => <path key={i} d="M0 -2L-1.8 -8M0 -2L2 -8" stroke="#bdc5d1" strokeWidth="1.1" strokeLinecap="round" transform={`rotate(${i * 72})`} />)}
@@ -423,7 +418,7 @@ function ScrollRunner() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const titles = sections.map(s => s.querySelector('.cinematic-title'));
     const bodies = sections.map(s => s.querySelector('.scene-content'));
-    const lengths = [0, 4700, 2550, 2850, 2800, 0];
+    const lengths = [0, 4300, 2550, 2850, 2800, 0];
     const effects = ['', 'crash', 'hammer', 'fire', 'medal'];
     let raf = 0, settleTimer = 0, active = 0, phase = null, current = null;
     let queued = null, gesture = null, lastWheel = -Infinity, disposed = false;
@@ -507,7 +502,12 @@ function ScrollRunner() {
       set('--runner-pivot', `${g.size * (v.direction < 0 ? 36 : 28) / 64}px ${g.size * 34 / 64}px`);
       px('--car-x', v.carX); px('--car-y', v.carY); set('--car-opacity', v.carOpacity);
       set('--car-rotation', `${v.carRot || 0}deg`);
+      set('--car-squeeze', v.carSqueeze ?? 1);
       set('--race-wheel-angle', `${v.wheel}deg`);
+      const steer = v.steer || 0;
+      set('--front-wheel-width', 1 - .48 * steer);
+      set('--front-wheel-shift', `${3 * steer}px`);
+      set('--front-tread-opacity', steer);
       set('--car-skid-opacity', v.skid || 0);
       set('--door-scale', Math.max(.12, 1 - v.door * .88)); set('--door-skew', `${-v.door * 17}deg`);
       runner.style.opacity = String(v.opacity); runner.style.setProperty('--runner-direction', v.direction);
@@ -523,10 +523,12 @@ function ScrollRunner() {
     };
     const flame = (t, age) => {
       track.dataset.fx = age >= 0 && age < 1 ? 'fire' : 'none';
-      px('--fire-x', t.r.left); px('--fire-y', t.r.top - 18);
-      px('--fire-width', t.r.width); px('--fire-height', t.r.height + 24);
-      set('--fire-alpha', Math.min(part(age, 0, .18), 1 - part(age, .73, 1)));
-      set('--fire-progress', clamp(age));
+      const size = Math.min(38, Math.max(26, t.r.height * .72));
+      px('--fire-x', t.x);
+      px('--fire-y', t.r.top + t.r.height * .60);
+      px('--fire-width', size);
+      px('--fire-height', size * 1.15);
+      set('--fire-alpha', part(age, 0, .16) * (1 - part(age, .58, 1)));
     };
     const flyMedals = (t, v, g, progress) => {
       track.dataset.medalFlight = String(progress >= 0 && progress < 1);
@@ -544,75 +546,59 @@ function ScrollRunner() {
       resetFx();
       v.medal = false;
       if (i === 1) {
-        // Enter from the bottom-right, sweep along the bottom toward the left, then suddenly drift inward and hit the title.
-        const cx = clamp(t.x - g.cw * 4 / 144, 0, g.w - g.cw);
-        const cy = t.y - g.cw * 51 / 144;
+        // Stay level: drive left along the bottom, then make one continuous turn.
+        // The SVG is a side view, so never spin or pitch it into the air.
         const halfW = g.cw / 2, halfH = g.cw * 38 / 144;
-        const edge = Math.hypot(halfW, halfH) + 5;
+        const contactX = clamp(t.r.left + t.r.width * .30, 4, g.w - g.cw + g.cw * 4 / 144);
+        const cx = clamp(contactX - g.cw * 4 / 144, 0, g.w - g.cw);
+        const cy = t.y - g.cw * 51 / 144;
         const end = { x: cx + halfW, y: cy + halfH };
-        const laneY = clamp(g.h * .84, g.nav + halfH + 16, g.h - halfH - 12);
-        const start = { x: g.w + halfW + 18, y: g.h + edge };
-        const laneStart = { x: clamp(g.w - halfW - 10, halfW, g.w - halfW), y: laneY };
-        const laneMid = { x: clamp(g.w * .46, halfW, g.w - halfW), y: laneY - 3 };
-        const laneLeft = { x: clamp(g.w * .20, halfW + 8, g.w - halfW), y: laneY + 2 };
-        const placeCar = (x, y, rotation) => {
-          v.carX = x - halfW; v.carY = y - halfH; v.carRot = rotation;
+        const laneY = g.h - halfH - 18;
+        const startX = g.w + halfW + 12;
+        const middleX = clamp(Math.max(g.w * .50, end.x + Math.min(g.w * .10, 80)), halfW, g.w - halfW - 8);
+        const turn = { x: middleX, y: laneY };
+        const gap = Math.max(0, turn.x - end.x);
+        const c1 = { x: turn.x - gap * .42, y: laneY };
+        const c2 = { x: end.x + gap * .22, y: end.y };
+        const turnAt = 1150, hit = 1950;
+        const placeCar = (x, y) => {
+          v.carX = x - halfW; v.carY = y - halfH;
+          v.carRot = 0;
         };
         v.carOpacity = 1; v.opacity = 0; v.skid = 0;
-        const entryEnd = 760, sweepEnd = 1650, hit = 2360;
-        if (elapsed < entryEnd) {
-          const u = clamp(elapsed / entryEnd);
-          const x = mix(start.x, laneStart.x, ease(u));
-          const y = mix(start.y, laneStart.y, 1 - (1 - u) * (1 - u));
-          placeCar(x, y, mix(82, 0, part(u, .25, 1)));
-          v.wheel = -760 * u;
-        } else if (elapsed < sweepEnd) {
-          const u = clamp((elapsed - entryEnd) / (sweepEnd - entryEnd));
-          const q = 1 - u;
-          const c1 = { x: clamp(g.w * .74, halfW, g.w - halfW), y: laneY - 5 };
-          const c2 = { x: clamp(g.w * .34, halfW, g.w - halfW), y: laneY + 4 };
-          const x = q*q*q*laneStart.x + 3*q*q*u*c1.x + 3*q*u*u*c2.x + u*u*u*laneLeft.x;
-          const y = q*q*q*laneStart.y + 3*q*q*u*c1.y + 3*q*u*u*c2.y + u*u*u*laneLeft.y;
-          const slide = Math.sin(Math.PI * u) * 8;
-          placeCar(x, y + slide * .18, mix(0, 180, u));
-          v.wheel = -760 - 1040 * u;
+        if (elapsed < turnAt) {
+          // Enter horizontally from the lower-right edge, already on the ground.
+          const u = clamp(elapsed / turnAt);
+          placeCar(mix(startX, turn.x, u), laneY);
+          v.wheel = -1080 * u;
         } else if (elapsed < hit) {
-          // Sudden inward drift from the lower middle into the title.
-          const u = clamp((elapsed - sweepEnd) / (hit - sweepEnd)), q = 1 - u;
-          const driftStart = { x: mix(laneLeft.x, laneMid.x, .56), y: mix(laneLeft.y, laneMid.y, .42) };
-          const c1 = {
-            x: clamp(g.w * .40, halfW, g.w - halfW),
-            y: clamp(g.h * .67, g.nav + halfH, g.h - halfH)
-          };
-          const c2 = {
-            x: clamp(end.x + Math.min(g.w * .12, 88), halfW, g.w - halfW),
-            y: clamp(end.y - Math.min(g.h * .06, 36), g.nav + halfH, g.h - halfH)
-          };
-          const x = q*q*q*driftStart.x + 3*q*q*u*c1.x + 3*q*u*u*c2.x + u*u*u*end.x;
-          const y = q*q*q*driftStart.y + 3*q*q*u*c1.y + 3*q*u*u*c2.y + u*u*u*end.y;
-          const dx = 3*q*q*(c1.x-driftStart.x) + 6*q*u*(c2.x-c1.x) + 3*u*u*(end.x-c2.x);
-          const dy = 3*q*q*(c1.y-driftStart.y) + 6*q*u*(c2.y-c1.y) + 3*u*u*(end.y-c2.y);
-          const heading = Math.atan2(dy, dx) * 180 / Math.PI;
-          const slide = -26 * Math.sin(Math.PI * part(u, 0, .78));
-          placeCar(x, y, mix(heading + 180 + slide, 0, part(u, .8, 1)));
-          v.drifting = true;
-          v.wheel = -1800 - 900 * u;
+          // A single smooth corner, starting at exactly the last driving position.
+          const u = clamp((elapsed - turnAt) / (hit - turnAt)), q = 1 - u;
+          const x = q*q*q*turn.x + 3*q*q*u*c1.x + 3*q*u*u*c2.x + u*u*u*end.x;
+          const y = q*q*q*turn.y + 3*q*q*u*c1.y + 3*q*u*u*c2.y + u*u*u*end.y;
+          placeCar(x, y);
+          // Subtle side-view foreshortening suggests steering, without tilting the wheels.
+          v.carSqueeze = 1 - .13 * Math.sin(Math.PI * u);
+          v.steer = part(u, 0, .20) * (1 - .22 * part(u, .82, 1));
+          v.wheel = -1080 - 700 * u;
         } else {
-          const recoil = Math.sin(Math.PI * part(elapsed, hit, 2370)) * 11;
-          v.carX = cx + recoil; v.carY = cy + recoil * .2;
-          v.carRot = recoil * .45; v.wheel = -2700;
+          const recoil = Math.sin(Math.PI * part(elapsed, hit, 2180)) * 8;
+          v.carX = cx + recoil; v.carY = cy;
+          v.carRot = 0; v.wheel = -1780;
+          // Keep the front tire turned through impact, then straighten at rest.
+          v.steer = .78 * (1 - part(elapsed, hit + 70, 2180));
           impact(i); sparks('crash', { x: cx + g.cw * 4 / 144, y: t.y }, (elapsed - hit) / 620);
-          v.door = part(elapsed, 2380, 2730) * (1 - part(elapsed, 3540, 3810));
-          if (elapsed >= 2380) {
-            exitPose(v, g, cx, cy, part(elapsed, 2730, 3540));
-            v.opacity = part(elapsed, 2380, 2550);
+          v.door = part(elapsed, 2200, 2500) * (1 - part(elapsed, 3260, 3510));
+          if (elapsed >= 2200) {
+            exitPose(v, g, cx, cy, part(elapsed, 2500, 3260));
+            v.opacity = part(elapsed, 2200, 2370);
           }
-          if (elapsed > 3540) {
+          if (elapsed > 3260) {
             const from = { x: v.x, y: v.y };
-            travel(v, from, g.park, (elapsed - 3540) / 930);
-            const depart = part(elapsed, 3850, 4550);
+            travel(v, from, g.park, (elapsed - 3260) / 850);
+            const depart = part(elapsed, 3530, 4190);
             v.carOpacity = 1 - depart; v.carX = cx + g.cw * depart;
-            v.carY = cy + 15 * depart; v.wheel -= 500 * depart;
+            v.carY = cy; v.wheel -= 500 * depart;
           }
         }
       } else {
@@ -661,30 +647,15 @@ function ScrollRunner() {
           if (elapsed >= 1360) { impact(i); sparks('hammer', {x: at.x + g.size * 3 / 64, y: at.y + g.size * 13 / 64}, (elapsed - 1360) / 520); }
           if (elapsed >= 1900) travel(v, at, g.park, (elapsed - 1900) / 560);
         } else if (i === 3) {
-          v.prop = elapsed >= 660 && elapsed < 2090 ? 'torch' : 'none';
-          if (elapsed >= 720 && elapsed < 2090) {
-            if (elapsed < 1100) {
-              const u = part(elapsed, 720, 1100);
-              v.angles = [...neutral];
-              v.angles[4] = mix(12, 28, u);
-              v.angles[5] = mix(-8, -65, u);
-              v.angles[6] = mix(0, 11, u);
-            } else if (elapsed < 1710) {
-              const u = part(elapsed, 1100, 1710);
-              v.angles = [...neutral];
-              v.angles[4] = mix(28, 2, u);
-              v.angles[5] = mix(-65, 24, u);
-              v.angles[6] = mix(11, -9, u);
-            } else {
-              const u = part(elapsed, 1710, 2090);
-              v.angles = [...neutral];
-              v.angles[4] = mix(2, 12, u);
-              v.angles[5] = mix(24, -8, u);
-              v.angles[6] = mix(-9, 0, u);
-            }
+          // A small torch touches the heading, then a brief flame fades away.
+          v.prop = elapsed >= 720 && elapsed < 1900 ? 'torch' : 'none';
+          if (elapsed >= 720 && elapsed < 1900) {
+            v.angles = [...neutral];
+            v.angles[5] = mix(-8, -15, part(elapsed, 720, 1080));
+            if (elapsed >= 1550) v.angles[5] = mix(-15, -8, part(elapsed, 1550, 1900));
           }
-          if (elapsed >= 1110) { impact(i); flame(t, (elapsed - 1110) / 1110); }
-          if (elapsed >= 2090) travel(v, at, g.park, (elapsed - 2090) / 650);
+          if (elapsed >= 1080) { impact(i); flame(t, (elapsed - 1080) / 1050); }
+          if (elapsed >= 1900) travel(v, at, g.park, (elapsed - 1900) / 650);
         } else {
           if (elapsed >= 720 && elapsed < 1930) {
             v.angles = [...neutral]; v.angles[5] = mix(-8, -104, part(elapsed, 720, 1080));
@@ -969,23 +940,11 @@ function ScrollRunner() {
         </svg>
       </div>
       <div className="scene-fire-fx">
-        <svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="fireRibbon" x1="0" x2="1">
-              <stop offset="0" stopColor="#ff5a1f" />
-              <stop offset=".45" stopColor="#ff9d1e" />
-              <stop offset="1" stopColor="#ffe88d" />
-            </linearGradient>
-          </defs>
-          <path className="fire-sweep-shadow" d="M6 81Q42 50 89 63T172 58T252 66T314 48L314 92L6 92Z" />
-          <path className="fire-sweep-core" d="M4 76Q30 38 67 47T131 38T203 44T316 28Q297 54 306 72Q257 58 222 71T136 71T59 86T4 76Z" fill="url(#fireRibbon)" />
-          <path className="fire-sweep-tip" d="M14 80Q38 59 65 64T124 57T190 64T306 48" />
-          {Array.from({ length: 12 }, (_, i) => (
-            <circle key={`ember-${i}`} className="fire-ember" cx={18 + i * 24} cy={76 - (i % 3) * 9} r={i % 2 ? 3.2 : 2.4} style={{ '--ember-delay': `${i * -90}ms` }} />
-          ))}
-          {Array.from({ length: 5 }, (_, i) => (
-            <ellipse key={`smoke-${i}`} className="fire-smoke" cx={44 + i * 58} cy={23 + (i % 2) * 7} rx={12 + (i % 2) * 2} ry={6 + (i % 2)} style={{ '--smoke-delay': `${i * -170}ms` }} />
-          ))}
+        <svg viewBox="0 0 36 44" aria-hidden="true">
+          <g className="simple-title-flame">
+            <path d="M18 42C7 42 3 35 5 27C6 22 10 18 11 13C14 16 15 20 15 22C21 16 22 8 21 2C29 10 34 21 32 30C31 38 25 42 18 42Z" fill="#ff782d" />
+            <path d="M18 40C11 40 10 34 13 29C15 26 18 23 19 19C25 25 28 31 25 36C24 39 21 40 18 40Z" fill="#ffcf59" />
+          </g>
         </svg>
       </div>
       {[0, 1].map(i => (
