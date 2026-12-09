@@ -769,7 +769,7 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 /* Both arms use opposite swing arcs already, so no extra half-cycle delay. */
 .scroll-runner[data-running="true"] .runner-arm.runner-back { animation-delay:0s; }
 
-/* ===== PAGE 6 — MODERN TECH CAMPUS ===== */
+/* ===== PAGE 6 — ANGULAR AI RESEARCH CENTRE ===== */
 .app > #contact {position:relative;max-width:none;isolation:isolate;overflow:hidden;min-height:max(calc(100vh - var(--nav-h)),440px);min-height:max(calc(100svh - var(--nav-h)),440px);}
 #contact > .section-title,#contact > .contact-buttons {position:relative;z-index:2;}
 #contact > .section-title {text-shadow:0 3px 24px #0c090e;}

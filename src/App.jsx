@@ -1374,59 +1374,70 @@ function ContactFinale() {
       <div className="finale-sidewalk"/>
       <svg className="finale-campus" viewBox="0 0 540 340" fill="none">
         <defs>
-          <linearGradient id="campus-glass" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#353943"/><stop offset=".42" stopColor="#191c25"/><stop offset="1" stopColor="#101116"/></linearGradient>
-          <linearGradient id="campus-side" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#20212b"/><stop offset="1" stopColor="#101116"/></linearGradient>
-          <linearGradient id="campus-lit" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#c9ad95" stopOpacity=".8"/><stop offset=".22" stopColor="#806d66" stopOpacity=".8"/><stop offset="1" stopColor="#302a30"/></linearGradient>
-          <linearGradient id="campus-lobby" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e5c9ae" stopOpacity=".68"/><stop offset=".28" stopColor="#8a6d64"/><stop offset="1" stopColor="#2c242a"/></linearGradient>
-          <linearGradient id="campus-metal" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#50505a"/><stop offset=".35" stopColor="#292a31"/><stop offset="1" stopColor="#14151b"/></linearGradient>
-          <radialGradient id="campus-reflection"><stop stopColor="#cbb09c" stopOpacity=".23"/><stop offset="1" stopColor="#bd766d" stopOpacity="0"/></radialGradient>
-          <radialGradient id="campus-red-reflection"><stop stopColor="#e2404d" stopOpacity=".2"/><stop offset="1" stopColor="#b52038" stopOpacity="0"/></radialGradient>
+          <linearGradient id="ai-lab-glass" x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#4b535e"/><stop offset=".35" stopColor="#252b36"/><stop offset="1" stopColor="#14171e"/></linearGradient>
+          <linearGradient id="ai-lab-dark" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#30353f"/><stop offset="1" stopColor="#13151b"/></linearGradient>
+          <linearGradient id="ai-lab-lit" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#b3aaa0"/><stop offset=".16" stopColor="#7b7374"/><stop offset=".65" stopColor="#45434a"/><stop offset="1" stopColor="#24272e"/></linearGradient>
+          <linearGradient id="ai-lab-metal" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#747783"/><stop offset=".25" stopColor="#40434e"/><stop offset="1" stopColor="#1b1e26"/></linearGradient>
+          <linearGradient id="ai-lab-entrance" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#b6a394"/><stop offset=".22" stopColor="#6a6262"/><stop offset="1" stopColor="#26282e"/></linearGradient>
+          <radialGradient id="ai-lab-reflection"><stop stopColor="#b9a99f" stopOpacity=".2"/><stop offset="1" stopColor="#b9a99f" stopOpacity="0"/></radialGradient>
+          <radialGradient id="ai-lab-red"><stop stopColor="#db394a" stopOpacity=".23"/><stop offset="1" stopColor="#db394a" stopOpacity="0"/></radialGradient>
         </defs>
-        {/* Recessed second office wing, drawn behind the main facade. */}
-        <path d="M255 144L355 126 506 165V304H255Z" fill="#17181e" stroke="#31323a"/>
-        <path d="M355 126L506 165V304H355Z" fill="url(#campus-side)"/>
-        <path d="M251 142L355 122 511 162V169L355 131 251 150Z" fill="url(#campus-metal)"/>
-        {Array.from({length:4},(_,r)=>Array.from({length:6},(_,c)=>{
-          const x=363+c*23, y=147+c*5.8+r*35, lit=(r*5+c*3)%7===2;
-          return <g key={`wing-${r}-${c}`}><path d={`M${x} ${y}l19 4.8v24l-19 -4.8z`} fill={lit?'url(#campus-lit)':'#252833'} stroke="#45434b" strokeWidth=".6"/>{lit&&<path d={`M${x+2} ${y+3}l15 3.8`} stroke="#f4dcc2" strokeOpacity=".65"/>}</g>;
+        {/* Distant low research wing, with a pitched roof rather than a rectangular office tower. */}
+        <path d="M289 175L426 105 521 155V300H289Z" fill="url(#ai-lab-dark)" stroke="#3b3e47"/>
+        <path d="M426 105L521 155V300H426Z" fill="#1d2029" stroke="#393b44"/>
+        <path d="M285 170L425 99 526 152 521 160 426 110 289 181Z" fill="url(#ai-lab-metal)"/>
+        {Array.from({length:4},(_,r)=>Array.from({length:4},(_,c)=>{
+          const x=433+c*21, y=125+c*11+r*34;
+          return <path key={`rear-${r}-${c}`} d={`M${x} ${y}l17 9v24l-17 -9z`} fill={(r+c*3)%5===0?'url(#ai-lab-lit)':'#272d36'} stroke="#4d505a" strokeWidth=".65"/>;
         }))}
-        <path d="M355 131V304M355 194L506 227M355 262L506 287" stroke="#16171e" strokeWidth="4"/>
-        {/* Main curtain-wall block with floor-by-floor interior details. */}
-        <path d="M17 58L300 58 360 93V302H17Z" fill="#17191f" stroke="#3b3b46"/>
-        <path d="M300 58L360 93V302H300Z" fill="url(#campus-side)"/>
-        <path d="M17 58H300V302H17Z" fill="url(#campus-glass)"/>
-        {Array.from({length:5},(_,r)=>Array.from({length:9},(_,c)=>{
-          const x=25+c*30, y=73+r*35, lit=(c*7+r*3)%11<4;
-          return <g key={`front-${r}-${c}`}><rect x={x} y={y} width="27" height="29" fill={lit?'url(#campus-lit)':'url(#campus-glass)'} stroke="#4a4b55" strokeWidth=".55"/>
-            {lit?<><path d={`M${x+2} ${y+3}h23`} stroke="#f2ddc2" strokeWidth="1.2" opacity=".8"/><path d={`M${x+3} ${y+23}h21m-18 0v5m14 -5v5`} stroke="#342c31" strokeWidth="1.4"/><rect x={x+8} y={y+17} width="8" height="5" rx=".5" fill="#39383e"/><path d={`M${x+9} ${y+18}h6`} stroke="#8a9da4" strokeWidth=".7"/></>:<path d={`M${x+2} ${y+2}h16l-16 16z`} fill="#b5bdcb" opacity=".035"/>}
-            <path d={`M${x+18} ${y+1}v27`} stroke="#10131b" strokeWidth=".7" opacity=".5"/>
+        {/* Faceted main laboratory: two glass faces meet at a sharp, leaning ridge. */}
+        <path d="M54 105L270 26 329 286 12 286Z" fill="url(#ai-lab-glass)" stroke="#626773" strokeWidth="1"/>
+        <path d="M270 26L407 109 478 286H329Z" fill="url(#ai-lab-dark)" stroke="#555863" strokeWidth="1"/>
+        {[
+          { corners:[[54,105],[270,26],[329,286],[12,286]], cols:9,rows:5,side:false },
+          { corners:[[270,26],[407,109],[478,286],[329,286]], cols:5,rows:5,side:true }
+        ].map(({corners,cols,rows,side},face)=>{
+          const pt=(u,v)=>[0,1].map(k=>(1-v)*((1-u)*corners[0][k]+u*corners[1][k])+v*((1-u)*corners[3][k]+u*corners[2][k]));
+          const points=(...uv)=>uv.map(([u,v])=>pt(u,v).map(n=>n.toFixed(2)).join(',')).join(' ');
+          return <g key={face}>
+            {Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>{
+              const u=c/cols,v=r/rows,du=1/cols,dv=1/rows,lit=(c*7+r*3+face*4)%13<5;
+              return <g key={`${r}-${c}`}>
+                <polygon points={points([u+.012,v+.012],[u+du-.012,v+.012],[u+du-.012,v+dv-.012],[u+.012,v+dv-.012])} fill={lit?'url(#ai-lab-lit)':(side?'url(#ai-lab-dark)':'url(#ai-lab-glass)')} stroke="#7b808a" strokeOpacity=".32" strokeWidth=".6"/>
+                {lit?<>
+                  <polyline points={points([u+.02,v+.04],[u+du-.02,v+.04])} stroke="#e8d5bf" strokeWidth="1.2" opacity=".72"/>
+                  <polyline points={points([u+.025,v+dv*.72],[u+du-.025,v+dv*.72])} stroke="#171a21" strokeWidth="2"/>
+                  <polygon points={points([u+du*.25,v+dv*.47],[u+du*.65,v+dv*.47],[u+du*.65,v+dv*.68],[u+du*.25,v+dv*.68])} fill="#1c252d" stroke="#7c8a94" strokeWidth=".45"/>
+                  <polyline points={points([u+du*.30,v+dv*.53],[u+du*.58,v+dv*.53])} stroke="#95b1bc" strokeWidth=".7" opacity=".8"/>
+                </>:<polygon points={points([u+.02,v+.015],[u+du-.02,v+.015],[u+.02,v+dv*.7])} fill="#d8e0ed" opacity=".045"/>}
+              </g>;
+            }))}
+            {Array.from({length:rows+1},(_,r)=><polyline key={`floor-${r}`} points={points([0,r/rows],[1,r/rows])} stroke="#151820" strokeWidth="3.4"/>)}
+            {Array.from({length:cols+1},(_,c)=><polyline key={`frame-${c}`} points={points([c/cols,0],[c/cols,1])} stroke="#4b505c" strokeWidth="1.1"/>)}
+            {Array.from({length:3},(_,i)=><polyline key={`brace-${i}`} points={points([i/3,0],[(i+1)/3,1])} stroke="#b0b0bb" strokeOpacity=".38" strokeWidth="2.6"/>)}
           </g>;
-        }))}
-        {Array.from({length:5},(_,r)=>Array.from({length:2},(_,c)=>{
-          const x=309+c*24,y=80+c*14+r*35;
-          return <path key={`side-${r}-${c}`} d={`M${x} ${y}l20 11.5v28l-20 -11.5z`} fill={(r+c*3)%5===1?'url(#campus-lit)':'#242631'} stroke="#484751" strokeWidth=".6"/>;
-        }))}
-        <path d="M17 66H300L360 101M17 104H300L360 139M17 139H300L360 174M17 174H300L360 209M17 209H300L360 244M17 244H300L360 279" stroke="#111218" strokeWidth="4.4"/>
-        <path d="M17 66H300L360 101M17 104H300L360 139M17 139H300L360 174M17 174H300L360 209M17 209H300L360 244" stroke="#66616b" strokeWidth=".65" opacity=".55"/>
-        <path d="M15 50H301L366 88V99L300 62H15Z" fill="url(#campus-metal)" stroke="#46434e" strokeWidth=".9"/>
-        <path d="M17 60H300L360 95" stroke="#c63c49" strokeWidth="1.5" opacity=".8"/>
-        <path d="M17 65H300L360 100" stroke="#f36b70" strokeWidth=".55" opacity=".52"/>
-        {/* Ground-floor lobby and cantilevered entrance canopy. */}
-        <rect x="18" y="245" width="282" height="57" fill="url(#campus-lobby)" stroke="#575058"/>
-        <path d="M24 255H294" stroke="#f0d3b5" strokeWidth="2" opacity=".7"/>
-        <path d="M25 284H100M206 284H295" stroke="#3b3034" strokeWidth="5"/>
-        {Array.from({length:8},(_,i)=><path key={i} d={`M${25+i*38} 247V302`} stroke="#26252c" strokeWidth="3"/>)}
-        <rect x="116" y="253" width="76" height="49" fill="#37313a" stroke="#8d827d" strokeWidth="1.1"/>
-        <path d="M154 254V302M118 258H190" stroke="#a49a94" strokeWidth="1.2"/>
-        <path d="M148 276V285M160 276V285" stroke="#d0b7a6" strokeWidth="1.8"/>
-        <path d="M21 244H300L337 259H52Z" fill="url(#campus-metal)" stroke="#57535d" strokeWidth=".8"/>
-        <path d="M52 259H337V264H52Z" fill="#14151b"/>
-        <path className="campus-entry-light" d="M59 264H330" stroke="#cf4a57" strokeWidth="1.8"/>
-        <path d="M57 264V304M326 264V304" stroke="#43414b" strokeWidth="4"/>
-        <path d="M17 302H360L385 310H5Z" fill="#333139" stroke="#4b444c" strokeWidth=".7"/>
-        <path d="M7 310H386L403 316H0Z" fill="#25252d"/>
-        <ellipse cx="171" cy="322" rx="152" ry="15" fill="url(#campus-reflection)"/>
-        <ellipse cx="193" cy="322" rx="132" ry="10" fill="url(#campus-red-reflection)"/>
+        })}
+        {/* Folded metal roof, structural ridge and restrained crimson lighting. */}
+        <path d="M45 101L272 17 415 105 407 117 270 37 54 117Z" fill="url(#ai-lab-metal)" stroke="#777984" strokeWidth=".8"/>
+        <path d="M54 117L270 37 407 117" stroke="#dc5360" strokeWidth="1.35" opacity=".85"/>
+        <path d="M270 37L329 286" stroke="#868793" strokeWidth="4.5"/>
+        <path d="M270 37L329 286" stroke="#d7d5db" strokeWidth=".7" opacity=".5"/>
+        <path d="M54 117L12 286M407 117L478 286" stroke="#4b4e59" strokeWidth="3.8"/>
+        {/* Projecting ground-floor lobby; angled canopy and glazed entrance. */}
+        <path d="M62 246L301 235 344 261 344 300H46V260Z" fill="#20232c" stroke="#4d505b"/>
+        <path d="M62 260L300 249V298H62Z" fill="url(#ai-lab-entrance)"/>
+        <path d="M300 249L344 264V298H300Z" fill="#34343c"/>
+        {Array.from({length:8},(_,i)=><path key={i} d={`M${62+i*34} ${260-i*1.57}V298`} stroke="#292b33" strokeWidth="2.1"/>)}
+        <path d="M146 257L214 254V298H146Z" fill="#30343d" stroke="#99918b" strokeWidth=".85"/>
+        <path d="M180 256V298M174 273V283M187 273V283" stroke="#b4acaa" strokeWidth="1.3"/>
+        <path d="M42 250L298 231 355 258 62 267Z" fill="url(#ai-lab-metal)" stroke="#787984" strokeWidth=".8"/>
+        <path d="M62 267L355 258V265L62 274Z" fill="#191b23"/>
+        <path className="campus-entry-light" d="M65 274L351 265" stroke="#ec5664" strokeWidth="1.6"/>
+        <path d="M65 274V299M348 265V299" stroke="#53545f" strokeWidth="3.4"/>
+        <path d="M12 299H478L497 307H0Z" fill="#33343c" stroke="#50515a" strokeWidth=".6"/>
+        <path d="M0 307H497L516 314H0Z" fill="#23252e"/>
+        <ellipse cx="182" cy="319" rx="157" ry="13" fill="url(#ai-lab-reflection)"/>
+        <ellipse cx="203" cy="321" rx="139" ry="10" fill="url(#ai-lab-red)"/>
       </svg>
       <div className="contact-parked-scene">
         <svg className="finale-car-and-hero" viewBox="0 0 180 84" fill="none">
