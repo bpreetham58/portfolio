@@ -1208,13 +1208,6 @@ const CONTACT_SEATED_HERO = "data:image/webp;base64,UklGRpqUAQBXRUJQVlA4WAoAAAAQ
 
 // Page 6 only: a quiet midnight mountain overlook.
 function ContactFinale() {
-  const buildings = Array.from({ length: 48 }, (_, i) => ({
-    x: 290 + i * 16.2, w: 10 + (i * 7 % 9), h: 7 + (i * 13 % 24),
-  }));
-  const leaves = Array.from({ length: 13 }, (_, i) => ({
-    x: -12 - (i * 17 % 30), y: 8 + (i * 19 % 67),
-    delay: -(i * 3.17), dur: 16 + (i * 7 % 15), size: 8 + (i * 5 % 9),
-  }));
   const bubbles = Array.from({ length: 15 }, (_, i) => ({
     x: 5 + (i * 17 % 90), y: 10 + (i * 23 % 65), size: 5 + (i * 7 % 14),
     delay: -(i * 1.7), dur: 9 + (i * 3 % 8),
@@ -1232,51 +1225,61 @@ function ContactFinale() {
       </div>
       <div className="finale-cloud cloud-one"/><div className="finale-cloud cloud-two"/>
       <div className="finale-shooting-star"/>
-      <div className="finale-landscape">
-        <svg viewBox="0 0 1200 330" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="finale-far-mountain" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#30262e"/><stop offset="1" stopColor="#19171e"/></linearGradient>
-            <linearGradient id="finale-near-mountain" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#211e25"/><stop offset="1" stopColor="#121317"/></linearGradient>
-            <radialGradient id="finale-city-glow"><stop stopColor="#9b4140" stopOpacity=".26"/><stop offset="1" stopColor="#9b4140" stopOpacity="0"/></radialGradient>
-          </defs>
-          <ellipse cx="680" cy="267" rx="480" ry="103" fill="url(#finale-city-glow)" />
-          <path d="M0 210L45 193 83 153 125 174 186 104 239 155 275 129 336 188 391 164 434 211 491 181 548 209 603 159 660 188 735 115 788 149 833 122 913 194 979 140 1044 185 1112 124 1166 160 1200 145V330H0Z" fill="url(#finale-far-mountain)"/>
-          <path d="M0 240L67 217 128 237 190 184 238 215 300 200 373 249 445 221 510 252 569 228 640 259 723 226 790 247 864 200 937 224 1010 182 1090 225 1152 201 1200 216V330H0Z" fill="url(#finale-near-mountain)"/>
-          <path d="M0 278Q150 247 268 271T530 280T810 272T1200 276V330H0Z" fill="#101115"/>
-          <g className="finale-city">
-            {buildings.map((b,i)=><g key={i} transform={`translate(${b.x} ${294-b.h})`}>
-              <rect width={b.w} height={b.h} rx=".6" fill={i%3===0?'#1f2028':'#17191f'}/>
-              {Array.from({length:Math.floor(b.h/5)},(_,j)=><g key={j} fill={i%4===0?'#d59168':'#a69a84'} opacity={.25+((i+j)%4)*.13}>
-                <rect x="2" y={2+j*5} width="1.7" height="1.6"/>{(i+j)%3!==0&&<rect x={b.w-4} y={2+j*5} width="1.7" height="1.6"/>}
-              </g>)}
-            </g>)}
-          </g>
-          <path d="M0 299Q180 286 330 302T650 300T1000 295L1200 302V330H0Z" fill="#121416"/>
-        </svg>
-      </div>
-      <div className="finale-valley-fog"/>
-      <svg className="finale-utility" viewBox="0 0 1200 650" preserveAspectRatio="none">
-        <g fill="none" stroke="#0a0b0e" strokeWidth="1.25" opacity=".88">
-          <path d="M0 84Q75 109 137 111Q295 161 480 126T900 172L1200 170"/>
-          <path d="M0 98Q75 123 137 125Q295 175 480 140T900 186L1200 184"/>
-          <path d="M0 114Q75 138 137 140Q295 190 480 155T900 201L1200 199"/>
-        </g>
-        <g stroke="#111216" fill="none" strokeLinecap="round">
-          <path d="M137 515L137 103" strokeWidth="6"/><path d="M112 111H160M112 125H160M113 140H160" strokeWidth="4"/>
-          <path d="M117 104V116M155 104V116M117 118V130M155 118V130M117 133V145M155 133V145" strokeWidth="3"/>
-          <path d="M137 186L171 170L171 148" strokeWidth="2"/>
-        </g>
-      </svg>
-      <svg className="finale-tree" viewBox="0 0 300 650" preserveAspectRatio="xMinYMax meet">
-        <defs><linearGradient id="finale-trunk" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#0b0a0d"/><stop offset="1" stopColor="#21151b"/></linearGradient></defs>
-        <path d="M0 650L18 536Q31 432 39 318Q45 228 16 117L0 59L0 22Q41 70 56 135Q71 197 65 274Q91 231 115 188L153 107L162 112Q148 169 124 214L77 307Q108 269 150 254L221 225L225 232L158 271Q98 295 77 359L62 542L79 650Z" fill="url(#finale-trunk)"/>
-        <g stroke="#1b1117" fill="none" strokeLinecap="round"><path d="M55 238Q23 162 0 155M69 291Q105 219 184 184M124 213L203 110M155 270L264 252M41 176L93 81" strokeWidth="5"/><path d="M184 184L239 138M203 110L219 55M93 81L130 30" strokeWidth="2.5"/></g>
-        <g className="finale-tree-canopy">
-          {Array.from({length:39},(_,i)=>{const cx=(i*43%250)-18,cy=12+(i*29%195);return <g key={i}><path d={Array.from({length:18},(_,j)=>{const a=j*Math.PI/9;const r=.72+((i*11+j*7)%9)*.045;return `${j===0?'M':'L'}${(cx+Math.cos(a)*(27+i%5*4)*r).toFixed(1)} ${(cy+Math.sin(a)*(20+i%4*4)*r).toFixed(1)}`;}).join(' ')+'Z'} fill={['#170e14','#211118','#2b141c','#351820'][i%4]}/>{i%3===0&&<path d={`M${cx-9} ${cy}q7 -5 16 -1`} fill="none" stroke="#6a2935" strokeOpacity=".4" strokeWidth="1.2"/>}</g>;})}
-        </g>
-      </svg>
-      <div className="finale-guardrail"><div className="finale-rail-posts"/><div className="finale-rail-beam"/></div>
       <div className="contact-road"><div className="contact-road-divider"/></div>
+      <div className="finale-sidewalk"/>
+      <svg className="finale-contact-corner" viewBox="0 0 285 290" fill="none">
+        <defs>
+          <linearGradient id="booth-enamel"><stop stopColor="#6c1721"/><stop offset=".2" stopColor="#b63842"/><stop offset=".58" stopColor="#8e2330"/><stop offset="1" stopColor="#4b111e"/></linearGradient>
+          <linearGradient id="booth-side"><stop stopColor="#631823"/><stop offset="1" stopColor="#28141c"/></linearGradient>
+          <linearGradient id="booth-glass" x2="0" y2="1"><stop stopColor="#d6ad8c" stopOpacity=".72"/><stop offset=".45" stopColor="#906a59" stopOpacity=".38"/><stop offset="1" stopColor="#3b2930" stopOpacity=".85"/></linearGradient>
+          <linearGradient id="mail-enamel"><stop stopColor="#47121d"/><stop offset=".24" stopColor="#94232e"/><stop offset=".43" stopColor="#bc3d48"/><stop offset=".74" stopColor="#6e1b27"/><stop offset="1" stopColor="#36131d"/></linearGradient>
+          <radialGradient id="booth-pool"><stop stopColor="#e26b58" stopOpacity=".33"/><stop offset="1" stopColor="#bf293b" stopOpacity="0"/></radialGradient>
+          <radialGradient id="booth-halo"><stop stopColor="#db7667" stopOpacity=".15"/><stop offset="1" stopColor="#db7667" stopOpacity="0"/></radialGradient>
+        </defs>
+        <ellipse cx="127" cy="261" rx="122" ry="21" fill="url(#booth-pool)"/>
+        <ellipse className="booth-warm-glow" cx="90" cy="124" rx="90" ry="135" fill="url(#booth-halo)"/>
+        <ellipse cx="84" cy="263" rx="68" ry="7" fill="#09090d" opacity=".7"/>
+        {/* Enamel telephone kiosk with a softly illuminated interior. */}
+        <path d="M31 59L127 59 148 74V251L127 260H31Z" fill="url(#booth-enamel)" stroke="#82313a" strokeWidth=".8"/>
+        <path d="M127 59L148 74V251L127 260Z" fill="url(#booth-side)"/>
+        <path d="M25 60V48Q31 22 78 20Q119 21 131 47L150 60V73L128 68H25Z" fill="url(#booth-enamel)" stroke="#ae4f51" strokeWidth="1"/>
+        <path d="M35 46Q47 27 78 27Q110 27 120 46" stroke="#dd8278" strokeOpacity=".55" strokeWidth="1.2"/>
+        <path d="M25 48H130L150 60H143L129 55H25Z" fill="#64212b"/>
+        <path d="M33 59H124V80H33Z" fill="#371923" stroke="#cf8074" strokeWidth=".9"/>
+        <rect x="37" y="63" width="83" height="13" rx="1" fill="#e7c6a4"/>
+        <text x="78.5" y="72.7" fill="#47232a" textAnchor="middle" fontFamily="Georgia,serif" fontWeight="bold" fontSize="7.9" letterSpacing=".65">TELEPHONE</text>
+        <path d="M132 66L144 73V86L132 80Z" fill="#a27c64" opacity=".7"/>
+        <rect x="40" y="88" width="76" height="127" rx="1.5" fill="#39272c" stroke="#43141e" strokeWidth="2"/>
+        <rect x="43" y="91" width="70" height="120" fill="url(#booth-glass)"/>
+        <path d="M132 91L143 97V209L132 214Z" fill="url(#booth-glass)" stroke="#481c24" strokeWidth="1.2"/>
+        <path d="M45 94L73 94 45 147ZM86 94H107L72 169H65Z" fill="#f5d5b5" opacity=".09"/>
+        <rect x="80" y="120" width="25" height="46" rx="2" fill="#29242a" stroke="#aa9080" strokeWidth=".8"/>
+        <rect x="85" y="125" width="15" height="9" fill="#6d5c56"/><path d="M86 139H99M86 144H99M86 149H99M90 137V151M95 137V151" stroke="#b8a79b" strokeWidth=".9"/>
+        <path d="M78 125Q73 122 72 127L73 151Q74 156 78 153L80 147 76 144V133L80 130Z" fill="#18171c" stroke="#6a5a56" strokeWidth=".75"/>
+        <path d="M74 153Q70 179 88 178Q100 179 99 165" stroke="#27212a" strokeWidth="1.8" strokeLinecap="round"/>
+        <path d="M65 90V213M91 90V213M42 119H114M42 150H114M42 181H114" stroke="#75202a" strokeWidth="3.8"/>
+        <path d="M65 90V213M91 90V213M42 119H114M42 150H114M42 181H114" stroke="#c3585c" strokeWidth=".75"/>
+        <path d="M132 122L143 127M132 152L143 157M132 182L143 187" stroke="#6e2630" strokeWidth="2"/>
+        <rect x="38" y="220" width="80" height="31" rx="1.4" fill="#7d202d" stroke="#b44b53" strokeWidth="1"/>
+        <rect x="44" y="225" width="68" height="21" rx="1" fill="#541821" stroke="#963842" strokeWidth=".7"/>
+        <path d="M118 171V181" stroke="#c2a38d" strokeWidth="2.4" strokeLinecap="round"/>
+        <path d="M30 255H128L148 247V255L128 265H27V258Z" fill="#341b25" stroke="#69313a" strokeWidth=".8"/>
+        <path d="M33 82V253M124 82V253" stroke="#de776c" strokeOpacity=".46" strokeWidth=".8"/>
+        {/* A smaller red post box, in the same enamel palette. */}
+        <ellipse cx="204" cy="261" rx="34" ry="6" fill="#09090d" opacity=".7"/>
+        <path d="M182 183H225V254Q203 264 182 254Z" fill="url(#mail-enamel)" stroke="#a3484c" strokeWidth=".7"/>
+        <path d="M179 183Q179 173 203 171Q228 173 228 183V188Q203 194 179 188Z" fill="url(#mail-enamel)" stroke="#c06660" strokeWidth=".9"/>
+        <ellipse cx="203.5" cy="182" rx="24" ry="4" fill="#bc5558" opacity=".35"/>
+        <rect x="188" y="196" width="31" height="6" rx="1.2" fill="#20151d" stroke="#c36a65" strokeWidth=".65"/>
+        <rect x="191" y="208" width="25" height="27" rx="1" fill="#74212d" stroke="#a9454b" strokeWidth=".7"/>
+        <rect x="194" y="211" width="19" height="10" rx=".7" fill="#d7b494"/>
+        <text x="203.5" y="218" textAnchor="middle" fontFamily="Arial,sans-serif" fontWeight="bold" fontSize="5.9" fill="#51272c">POST</text>
+        <path d="M210 227H214" stroke="#d0a291" strokeWidth="1.4" strokeLinecap="round"/>
+        <path d="M182 247Q203 253 225 247V256Q203 264 182 256Z" fill="#49202a"/>
+        <g className="mail-arrival" transform="translate(203.5 198)">
+          <g className="mail-envelope"><rect x="-10" y="-6" width="20" height="12" rx="1.2" fill="#e8d5c1" stroke="#b96e69" strokeWidth=".7"/><path d="M-9 -5L0 1 9 -5M-9 5L-3 0M9 5L3 0" stroke="#8e4a4c" strokeWidth=".7"/></g>
+        </g>
+      </svg>
       <div className="contact-parked-scene">
         <svg className="finale-car-and-hero" viewBox="0 0 180 84" fill="none">
           <defs><radialGradient id="finale-tail-light"><stop stopColor="#e82132" stopOpacity=".3"/><stop offset="1" stopColor="#e82132" stopOpacity="0"/></radialGradient></defs>
@@ -1290,11 +1293,7 @@ function ContactFinale() {
       <div className="contact-bubbles">
         {bubbles.map((b,i)=><span key={i} className="contact-bubble" style={{'--x':`${b.x}%`,'--y':`${b.y}%`,'--size':`${b.size}px`,'--delay':`${b.delay}s`,'--dur':`${b.dur}s`}}/>)}
       </div>
-      <div className="finale-leaves">
-        {leaves.map((l,i)=><span key={i} className="finale-leaf" style={{'--x':`${l.x}%`,'--y':`${l.y}%`,'--delay':`${l.delay}s`,'--dur':`${l.dur}s`,'--size':`${l.size}px`}}>
-          <svg viewBox="0 0 24 24"><path d="M12 1L14 8L20 4L19 11L24 12L16 16L17 19L13 18L12 23L11 18L7 19L8 16L0 12L5 11L4 4L10 8Z" fill={i%3===0?'#bd3941':'#8b2837'}/><path d="M12 6V22" stroke="#db7370" strokeWidth=".6" opacity=".6"/></svg>
-        </span>)}
-      </div>
+
     </div>
   );
 }
