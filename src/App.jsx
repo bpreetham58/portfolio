@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import ParticleBackground from "./ParticleBackground";
-import { motion, AnimatePresence, LayoutGroup, MotionConfig, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import me from "./assets/home-portrait.webp";
 
 import {
@@ -25,6 +25,9 @@ import {
   FaMicrochip,
   FaGraduationCap,
   FaUniversity,
+  FaTrophy,
+  FaMedal,
+  FaUsers,
 } from "react-icons/fa";
 
 import {
@@ -423,7 +426,10 @@ function ScrollRunner() {
     const useNativeScroll = () => reduced.matches || compact.matches;
     const titles = sections.map(s => s.querySelector('.cinematic-title'));
     const bodies = sections.map(s => s.querySelector('.scene-content'));
-    const lengths = [0, 5550, 3500, 3420, 5050, 0];
+    const lengths = [0, 5550, 3500, 3350, 5050, 0];
+    const SCENE_SPEED = 1.8;
+    const MOBILE_SCENE_SPEED = 2.1;
+    let mobilePlayed = -1, educationCapTaken = false;
     const effects = ['', 'crash', 'hammer', 'knowledge', 'victory'];
     let raf = 0, settleTimer = 0, active = 0, phase = null, current = null;
     let queued = null, gesture = null, lastWheel = -Infinity, disposed = false;
@@ -454,7 +460,10 @@ function ScrollRunner() {
     const setStage = (i, stage) => {
       if (!bodies[i]) return;
       sections[i].dataset.sceneStage = stage;
-      if (stage === 'pending') delete sections[i].dataset.stuntReveal;
+      if (stage === 'pending') {
+        delete sections[i].dataset.stuntReveal;
+        if(i===3) resetEducationCap();
+      }
       if (stage === 'revealing') sections[i].dataset.stuntReveal = 'true';
       bodies[i].inert = stage !== 'ready';
     };
@@ -463,7 +472,7 @@ function ScrollRunner() {
     const schedule = () => { if (!raf && !disposed) raf = requestAnimationFrame(frame); };
     const lock = on => { root.classList.toggle('cinematic-busy', on); };
     const resetFx = () => { track.dataset.fx = 'none'; track.dataset.prop = 'none'; track.dataset.medalFlight = 'false'; track.dataset.drifting = 'false'; track.dataset.hologram = 'false'; track.dataset.knowledge = 'false'; track.dataset.victory = 'false'; };
-    const hide = () => { track.dataset.active = 'false'; track.dataset.wearingMedal = 'false'; runner.dataset.running = 'false'; runner.dataset.walking = 'false'; runner.dataset.climbing = 'false'; runner.dataset.cardStanding = 'false'; runner.dataset.chairSeated = 'false'; resetFx(); };
+    const hide = () => { track.dataset.active = 'false'; track.dataset.wearingMedal = 'false'; track.dataset.wearingCap = 'false'; runner.dataset.running = 'false'; runner.dataset.walking = 'false'; runner.dataset.climbing = 'false'; runner.dataset.cardStanding = 'false'; runner.dataset.chairSeated = 'false'; resetFx(); };
     const geometry = () => {
       const w = root.clientWidth, h = window.innerHeight, nav = navHeight(), mobile = w < 760;
       const size = mobile ? 76 : 108, cw = Math.min(w - 12, mobile ? 124 : 178);
@@ -543,41 +552,67 @@ function ScrollRunner() {
         v.angles=[-18-24*a,-18+24*a,14+25*Math.max(0,b),14+25*Math.max(0,-b),16*a,-16*a,5];
       }
     };
-    // Stand on the card's actual top border, not a fixed viewport coordinate.
-    const educationLanding=(g,stairs)=>{
-      const card=sections[3].querySelector('.edu-card');
-      if(!card)return null;
-      const r=card.getBoundingClientRect(), scale=stairs.scale;
-      const x=r.left+r.width*(g.w<761?.82:.78);
-      return {x,y:r.top,scale,r};
+    const capArt=sections[3].querySelector(".graduation-hat");
+    const resetEducationCap=()=>{
+      educationCapTaken=false;
+      if(capArt){
+        capArt.dataset.capState="idle";
+        capArt.style.removeProperty("--hat-x");
+        capArt.style.removeProperty("--hat-y");
+        capArt.style.removeProperty("--hat-scale");
+      }
     };
-    const educationStand=(v,g,point,direction=1)=>{
+    // Land on the ground directly beside the cap, never on the card border.
+    const educationGround=(g,scale=1)=>{
+      const r=capArt?.getBoundingClientRect();
+      const x=r ? clamp(r.right+g.size*.10,g.size*.55,g.w-g.size*.48) : g.park.x+g.size*.5;
+      const floor=clamp(r?r.bottom-5:g.h-15,g.nav+g.size,g.h-13);
+      return {x,y:floor,scale};
+    };
+    const educationStand=(v,g,point,direction=-1)=>{
       const unit=g.size/64;
       v.x=point.x-(direction<0?36:28)*unit;
       v.y=point.y-(34+24.7*point.scale)*unit;
       v.scale=point.scale;v.direction=direction;v.running=false;
-      v.angles=[0,0,0,0,3,9,0];v.cardStanding=true;
+      v.angles=[0,0,0,0,3,9,0];v.cardStanding=false;
     };
-    const educationJump=(v,g,stairs,u,returning=false)=>{
-      const landing=educationLanding(g,stairs);
-      if(!landing){stairClimb(v,g,stairs,1);return;}
-      const peak=stairs.points.at(-1), t=clamp(returning?1-u:u);
-      const title=titles[3].getBoundingClientRect();
-      const lettering=titles[3].querySelector('span').getBoundingClientRect();
-      const start={x:peak.x,y:peak.y};
-      const end={x:landing.x,y:landing.y};
-      const height=g.size*stairs.scale*.86;
-      // Approach from the staircase side, then settle onto the card's upper-right edge.
-      const lane=g.w<761?Math.min(g.w-18,landing.r.right+16):landing.r.right+36;
-      const safeY=g.w<761?Math.min(start.y-14,landing.r.top-18):Math.min(start.y,landing.r.top-height*.52);
-      const a=clamp(t/.34), b=clamp((t-.34)/.38), d=clamp((t-.72)/.28);
-      let x=t<.34?mix(start.x,lane,ease(a)):t<.72?lane:mix(lane,end.x,ease(d));
-      let y=t<.34?mix(start.y,safeY,ease(a)):t<.72?mix(safeY,end.y-7,ease(b)):mix(end.y-7,end.y,ease(d));
-      educationStand(v,g,{x,y,scale:stairs.scale},returning?1:-1);
-      if(t>0&&t<1){v.cardStanding=false;v.angles=blend([0,0,0,0,3,9,0],[-32,22,48,24,-40,32,8],Math.sin(Math.PI*t));}
-      if(t===0){stairClimb(v,g,stairs,1,returning);v.cardStanding=false;}
+    const educationDrop=(v,g,stairs,u)=>{
+      const peak=stairs.points.at(-1), land=educationGround(g,1);
+      const t=clamp(u);
+      if(t===0){stairClimb(v,g,stairs,1);return;}
+      const x=mix(peak.x,land.x,ease(t));
+      const y=mix(peak.y,land.y,t*t)-Math.sin(Math.PI*t)*g.size*.19;
+      educationStand(v,g,{x,y,scale:mix(stairs.scale,1,ease(t))},-1);
+      v.angles=blend([0,0,0,0,3,9,0],[-30,24,42,30,-42,32,6],Math.sin(Math.PI*t));
+      v.airborne=t<1;
     };
-    const stairRest=(v,g)=>{const stairs=stairGeometry(g);if(stairs){const landing=educationLanding(g,stairs);if(landing)educationStand(v,g,landing);else stairClimb(v,g,stairs,1);}};
+    const educationRest=(v,g)=>{
+      educationStand(v,g,educationGround(g));
+      v.capWorn=educationCapTaken;
+    };
+    const transferEducationCap=(v,g)=>{
+      if(!capArt || v.capGrab===undefined || educationCapTaken)return;
+      const t=clamp(v.capGrab), r=capArt.getBoundingClientRect();
+      const source={x:r.left+r.width/2,y:r.top+r.height/2};
+      const handMatrix=runner.querySelector(".runner-arm.runner-front")?.getScreenCTM();
+      const headMatrix=runner.querySelector(".hero-graduation-cap")?.getScreenCTM();
+      const hand=handMatrix?new DOMPoint(46.5,35.5).matrixTransform(handMatrix):source;
+      const head=headMatrix?new DOMPoint(30,-1).matrixTransform(headMatrix):hand;
+      const grabbing=t<.55;
+      const k=grabbing?ease(t/.55):ease((t-.55)/.45);
+      const from=grabbing?source:hand, to=grabbing?hand:head;
+      const targetScale=clamp(26*g.size/64/Math.max(1,144*Math.min(r.width/216,r.height/154)),.08,.55);
+      const scale=grabbing?mix(1,targetScale,k):targetScale;
+      capArt.dataset.capState="collecting";
+      capArt.style.setProperty("--hat-x",mix(from.x,to.x,k)-source.x+"px");
+      capArt.style.setProperty("--hat-y",mix(from.y,to.y,k)-source.y+"px");
+      capArt.style.setProperty("--hat-scale",String(scale));
+      if(t>=1){
+        capArt.dataset.capState="worn";
+        educationCapTaken=true;
+        v.capWorn=true;
+      }
+    };
     const exitPose = (v, g, cx, cy, u) => {
       const seatX = cx + g.cw * 73 / 144, seatY = cy + g.cw * 47 / 144;
       const outsideX = cx - g.size * .09, ground = cy + g.cw * 71 / 144;
@@ -639,10 +674,9 @@ function ScrollRunner() {
       const origin = {x:v.x+g.size*(v.direction<0?64-hand.x:hand.x)/64,y:v.y+g.size*hand.y/64};
       const hub = holo.querySelector('.holo-hub');
       hub.setAttribute('transform',`translate(${origin.x} ${origin.y-27}) scale(${part(age,0,.22)})`);
-      if (!phase.holoTargets) phase.holoTargets = [...sections[1].querySelectorAll('.skill-card')].map(card => {
-        const r=card.getBoundingClientRect(), transform=getComputedStyle(card).transform;
-        const m=transform==='none' ? {m41:0,m42:0} : new DOMMatrixReadOnly(transform);
-        return {x:r.left+r.width/2-m.m41,y:r.top+r.height/2-m.m42};
+      if (!phase.holoTargets) phase.holoTargets = [...sections[1].querySelectorAll('.constellation-node')].map(node => {
+        const r=node.getBoundingClientRect();
+        return {x:r.left+r.width/2,y:r.top+r.height/2};
       });
       holoNodes.forEach((node,j)=>{
         const target=phase.holoTargets[j]; if(!target)return;
@@ -701,6 +735,9 @@ function ScrollRunner() {
       ['back-leg','front-leg','back-knee','front-knee','back-arm','front-arm','torso'].forEach((k, i) => runner.style.setProperty(`--pose-${k}`, `${v.angles[i]}deg`));
       if (v.prop === 'hammer') drawHammer(v.hammer || hammerRest);
       track.dataset.prop = v.prop; track.dataset.wearingMedal = String(active === 4 && phase?.kind !== 'scroll' && v.medal); track.dataset.drifting = String(!!v.drifting);
+      runner.dataset.airborne=String(!!v.airborne);
+      transferEducationCap(v,g);
+      track.dataset.wearingCap=String(!!v.capWorn);
       current = { x: v.x, y: v.y };
     };
     const sparks = (kind, t, age) => {
@@ -778,20 +815,25 @@ function ScrollRunner() {
           }
         }
       } else if (i === 3) {
-        // Fast approach, then climb the real SVG tread anchors. No energy link.
         const stairs=stairGeometry(g);
-        if(!stairs) { if(elapsed>=700) setStage(3,'revealing'); }
-        else if(elapsed<650) {
+        if(stairs&&elapsed<650){
           const target=stairPosition(g,stairs,0,-1);
           travel(v,phase.from||g.park,target,clamp(elapsed/650));
           v.scale=mix(1,stairs.scale,part(elapsed,0,650));
-        } else if(elapsed<2580) {
-          const u=clamp((elapsed-650)/1450);
-          stairClimb(v,g,stairs,u);
-          if(u>=1 && sections[3].dataset.sceneStage==='playing') setStage(3,'revealing');
+        } else if(stairs&&elapsed<2100){
+          stairClimb(v,g,stairs,clamp((elapsed-650)/1450));
         } else {
-          // Allow the 450ms card reveal to finish before jumping onto its border.
-          educationJump(v,g,stairs,clamp((elapsed-2580)/760));
+          if(sections[3].dataset.sceneStage==='playing')setStage(3,'revealing');
+          if(stairs&&elapsed<2510){
+            educationDrop(v,g,stairs,(elapsed-2100)/410);
+          } else {
+            educationRest(v,g);
+            const grab=clamp((elapsed-2510)/620);
+            if(!educationCapTaken){
+              v.capGrab=grab;
+              v.angles[5]=grab<.55?mix(9,-58,part(grab,0,.55)):mix(-58,-145,part(grab,.55,1));
+            }
+          }
         }
       } else if (i === 4) {
         // Page 5: a gold medal lands on the hero, followed by a simple celebration.
@@ -860,8 +902,9 @@ function ScrollRunner() {
     };
     const finish = () => {
       phase = null; lock(false); resetFx();
+      if(active===3&&!educationCapTaken)resetEducationCap();
       if (active === 0 || active === 5 || useNativeScroll()) hide();
-      else { const g=geometry(), v=base(g); if(active===2){v.prop='hammer';v.hammer=hammerRest;} if(active===3) stairRest(v,g); if(active===4) seatedRest(v,g); draw(v,g); }
+      else { const g=geometry(), v=base(g); if(active===2){v.prop='hammer';v.hammer=hammerRest;} if(active===3) educationRest(v,g); if(active===4) seatedRest(v,g); draw(v,g); }
       if (queued !== null) { const n = queued; queued = null; go(n); }
     };
     const go = next => {
@@ -869,29 +912,31 @@ function ScrollRunner() {
       if (phase || next === active) return;
       clearTimeout(settleTimer);
       if (useNativeScroll()) { active = next; scroll(topOf(next)); setStage(next, 'ready'); hide(); return; }
-      if(active===3 && stairGeometry(geometry())) {
-        phase={kind:'leave-staircase',next,start:performance.now(),pin:window.scrollY};
-        lock(true);schedule();
-      } else if(active===4 && chairGeometry(geometry())) {
+      if(active===4 && chairGeometry(geometry())) {
         phase={kind:'leave-workstation',next,start:performance.now(),pin:window.scrollY};
         lock(true); schedule();
       } else startScroll(next, performance.now());
     };
     function frame(now) {
       raf = 0;
-      if (disposed || useNativeScroll()) return;
+      if (disposed || reduced.matches) return;
       const g = geometry();
-      if (!phase) { if (active > 0 && active < 5) {const v=base(g);if(active===2){v.prop='hammer';v.hammer=hammerRest;}if(active===3)stairRest(v,g);if(active===4)seatedRest(v,g);draw(v,g);} else hide(); return; }
-      const elapsed = now - phase.start;
-      if (phase.kind === 'leave-staircase') {
-        const stairs=stairGeometry(g),next=phase.next;
-        if(!stairs||elapsed>=2250){startScroll(next,now);return;}
-        const v=base(g);
-        if(elapsed<700)educationJump(v,g,stairs,clamp(elapsed/700),true);
-        else if(elapsed<1800)stairClimb(v,g,stairs,1-clamp((elapsed-700)/1100),true);
-        else {travel(v,stairPosition(g,stairs,0,1),g.park,clamp((elapsed-1800)/450));v.scale=mix(stairs.scale,1,part(elapsed,1800,2250));}
-        draw(v,g);
-      } else if (phase.kind === 'leave-workstation') {
+      if (compact.matches) {
+        if (phase?.kind !== 'mobile-scene') return;
+        // The touch version plays the same artwork without trapping the scroll or hiding cards.
+        phase.target = titleTarget(active, g);
+        const elapsed = (now - phase.start) * MOBILE_SCENE_SPEED;
+        if (elapsed >= lengths[active]) {
+          phase = null; resetFx();
+          if(active===3&&educationCapTaken){const v=base(g);educationRest(v,g);draw(v,g);}else hide();
+          return;
+        }
+        sceneFrame(active, elapsed, g);
+        schedule(); return;
+      }
+      if (!phase) { if (active > 0 && active < 5) {const v=base(g);if(active===2){v.prop='hammer';v.hammer=hammerRest;}if(active===3)educationRest(v,g);if(active===4)seatedRest(v,g);draw(v,g);} else hide(); return; }
+      const elapsed = (now - phase.start) * SCENE_SPEED;
+      if (phase.kind === 'leave-workstation') {
         const chair=chairGeometry(g), next=phase.next;
         if(!chair || elapsed>=1450) { startScroll(next,now); return; }
         const v=base(g);
@@ -899,9 +944,9 @@ function ScrollRunner() {
         else chairWalk(v,g,chair,null,clamp((elapsed-550)/900),true);
         draw(v,g);
       } else if (phase.kind === 'scroll') {
-        const q = clamp(elapsed / 380); scroll(mix(phase.y, topOf(phase.next), ease(q)));
+        const q = clamp((now - phase.start) / 280); scroll(mix(phase.y, topOf(phase.next), ease(q)));
         if (active > 0 && active < 5 && phase.next > 0 && phase.next < 5) {
-          const v = base(g); travel(v, phase.from || g.park, {x: g.park.x - 35 * Math.sin(q * Math.PI), y: g.park.y}, q); draw(v, g);
+          const v = base(g); travel(v, phase.from || g.park, {x: g.park.x - 35 * Math.sin(q * Math.PI), y: g.park.y}, q); v.capWorn=active===3&&educationCapTaken; draw(v, g);
         } else hide();
         if (q >= 1) {
           active = phase.next; scroll(topOf(active));
@@ -960,10 +1005,48 @@ function ScrollRunner() {
       const link = e.target.closest?.('a[href^="#"]');
       const next = link ? ids.indexOf(link.getAttribute('href').slice(1)) : -1;
       if (next < 0) return;
-      e.preventDefault(); if (phase) queued = next; else go(next);
+      e.preventDefault();
+      if (phase) {
+        for (let i = 1; i <= 4; i++) setStage(i, 'ready');
+        phase = null; queued = null; lock(false); resetFx(); hide();
+        if(active===3&&!educationCapTaken)resetEducationCap();
+        if (next !== active) startScroll(next, performance.now());
+        else scroll(topOf(active));
+      } else go(next);
+    };
+    const playMobileScene = () => {
+      if (disposed || reduced.matches || !compact.matches || modal()) return;
+      const nav = navHeight(), y = nav + (innerHeight - nav) * .48;
+      const next = sections.findIndex(section => {
+        const r = section.getBoundingClientRect();
+        return r.top <= y && r.bottom > y;
+      });
+      if (next < 0 || next === 0 || next === 5) {
+        active = Math.max(0, next); mobilePlayed = -1; phase = null; resetFx(); hide(); return;
+      }
+      if (next !== active) { active = next; mobilePlayed = -1; }
+      const anchor = next === 3 ? sections[3].querySelector('.education-staircase') :
+        next === 4 ? sections[4].querySelector('.achievement-workstation') : titles[next];
+      const r = anchor?.getBoundingClientRect();
+      if (!r || r.top >= innerHeight - 20 || r.bottom <= nav || mobilePlayed === next) return;
+      mobilePlayed = next;
+      if(next===3)resetEducationCap();
+      const g = geometry();
+      clearEffect(next);
+      phase = {kind:'mobile-scene', start:performance.now(), from:g.park, target:titleTarget(next,g), pin:window.scrollY};
+      schedule();
     };
     const onScroll = () => {
-      if (useNativeScroll()) return;
+      if (reduced.matches) return;
+      if (compact.matches) {
+        if (phase?.kind === 'mobile-scene' && Math.abs(window.scrollY - phase.pin) > 28) {
+          phase = null; resetFx(); hide();
+          if(active===3)resetEducationCap();
+        } else if(active===3&&educationCapTaken) {hide();resetEducationCap();}
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(playMobileScene, 110);
+        return;
+      }
       if (phase) {
         if (phase.kind !== 'scroll' && Math.abs(window.scrollY - phase.pin) > 2) scroll(phase.pin);
         return;
@@ -973,16 +1056,22 @@ function ScrollRunner() {
       settleTimer = setTimeout(() => { const p = pageAt(); if (p !== active) go(p); }, 110);
     };
     const onResize = () => {
+      if (compact.matches) {
+        phase = null; resetFx(); hide(); mobilePlayed = -1;
+        if(active===3)resetEducationCap();
+        clearTimeout(settleTimer); settleTimer = setTimeout(playMobileScene, 110); return;
+      }
       if (phase?.kind === 'scene') { scroll(topOf(active)); phase.pin = window.scrollY; phase.target = titleTarget(active, geometry()); phase.holoTargets = null; }
       schedule();
     };
     const configure = () => {
       phase = null; queued = null; lock(false); clearTimeout(settleTimer); cancelAnimationFrame(raf); raf = 0;
+      resetEducationCap();
       root.classList.toggle('journey-scroll-controlled', !useNativeScroll());
       root.classList.toggle('portfolio-cinematic', !useNativeScroll());
       active = pageAt();
       for (let i=1; i<=4; i++) { setStage(i, 'ready'); clearEffect(i); }
-      if (useNativeScroll()) { hide(); return; }
+      if (useNativeScroll()) { hide(); mobilePlayed = -1; if (!reduced.matches) settleTimer = setTimeout(playMobileScene, 110); return; }
       if (active > 0 && active < 5) { setStage(active, 'pending'); startScroll(active, performance.now()); }
       else hide();
     };
@@ -1124,6 +1213,13 @@ function ScrollRunner() {
                 <circle cx="30" cy="27" r="1.6" fill="#ffd76f" stroke="#ac762d" strokeWidth=".3" />
               </g>
               <HeroHead idPrefix="runner-hero" />
+              <g className="hero-graduation-cap" pointerEvents="none">
+                <path d="M23 1L24 6Q30 9 36 6L37 1Z" fill="#222229" stroke="#62616a" strokeWidth=".5"/>
+                <path d="M17 0L30 -6L43 0L30 6L17 1Z" fill="#1e1e25" stroke="#79717b" strokeWidth=".5"/>
+                <path d="M17 0L30 -7L43 0L30 5Z" fill="#3a3943" stroke="#8b7680" strokeWidth=".5"/>
+                <path d="M30 -1L41 0V10" stroke="#d9475d" strokeWidth=".65"/>
+                <path d="M41 9V12" stroke="#b9213a" strokeWidth="1.5" strokeLinecap="round"/>
+              </g>
             </g>
           </g>
         </svg>
@@ -1173,100 +1269,159 @@ function ScrollRunner() {
   );
 }
 
-const skillCategoryIcons = [
-  <FaTerminal />, <FaReact />, <FaNodeJs />,
-  <FaDatabase />, <FaRobot />, <FaGraduationCap />,
-];
-
-const skillSpring = { type: "spring", stiffness: 520, damping: 42, mass: 0.75 };
+/* Skill constellation: a single responsive map powered by the original skills array. */
+function getConstellationLayout(width, availableHeight, active) {
+  const w = Math.max(240, width);
+  const compact = w < 680;
+  const count = active === null ? 0 : skills[active].items.length;
+  const nodes = [], leaves = [];
+  if (compact) {
+    const rowGap = 112, startY = 65;
+    const selectedRow = active === null ? -1 : Math.floor(active / 2);
+    const columns = w < 300 ? 1 : 2;
+    const leafWidth = Math.min(180, (w - 28 - (columns - 1) * 10) / columns);
+    const leafRows = Math.ceil(count / columns);
+    // Open under upper nodes, and above the final row, where the free space is.
+    const before = selectedRow === 2;
+    const insertion = leafRows ? leafRows * 74 + 25 : 0;
+    const insertAt = before ? selectedRow : selectedRow + 1;
+    for (let i = 0; i < skills.length; i++) {
+      const row = Math.floor(i / 2);
+      nodes.push({ x: w * (i % 2 ? .75 : .25), y: startY + row * rowGap + (row >= insertAt && selectedRow >= 0 ? insertion : 0) });
+    }
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / columns), col = i % columns;
+      const inRow = Math.min(columns, count - row * columns);
+      const y = before ? startY + selectedRow * rowGap + row * 74 - 10 :
+        startY + selectedRow * rowGap + 72 + row * 74;
+      leaves.push({ x: w * (inRow === 1 ? .5 : col === 0 ? .25 : .75), y, width: leafWidth });
+    }
+    return { width:w, height: 350 + insertion, nodes, leaves, compact };
+  }
+  // Reserve the real header, toolbar, navbar and bottom padding before sizing
+  // the map. A collapsed map needs less space than an expanded branch.
+  const h = Math.max(count ? 410 : 320, Math.min(count ? 450 : 410, availableHeight));
+  const columns = [.17, .5, .83];
+  for (let i = 0; i < skills.length; i++) {
+    const top = i < 3, middle = i % 3 === 1;
+    nodes.push({ x:w * columns[i % 3], y:top ? (middle ? 74 : 85) : (middle ? h - 72 : h - 82) });
+  }
+  if (count) {
+    // Keep every leaf in the clear space between the two category rows.
+    const rows = count > 4 ? 2 : 1;
+    const columnsPerRow = Math.ceil(count / rows);
+    const leafWidth = Math.min(174, (w - 32 - (columnsPerRow - 1) * 14) / columnsPerRow);
+    const source = nodes[active], descending = active < 3;
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / columnsPerRow), col = i % columnsPerRow;
+      const inRow = Math.min(columnsPerRow, count - row * columnsPerRow);
+      const span = inRow * leafWidth + (inRow - 1) * 14;
+      const left = Math.max(16, Math.min(w - span - 16, source.x - span / 2));
+      const y = rows === 1 ? h * .5 : descending ? h * (.40 + row * .20) : h * (.60 - row * .20);
+      leaves.push({ x:left + leafWidth / 2 + col * (leafWidth + 14), y, width:leafWidth });
+    }
+  }
+  return { width:w, height:h, nodes, leaves, compact };
+}
 
 function SkillsExplorer() {
   const [active, setActive] = useState(null);
-  const reduce = useReducedMotion();
+  const mapRef = useRef(null);
+  const [size, setSize] = useState({ width:0, height:0 });
   const total = skills.reduce((sum, skill) => sum + skill.items.length, 0);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const update = () => {
+      const width = Math.round(map.clientWidth);
+      const section = map.closest("#skills");
+      const navHeight = document.querySelector(".navbar")?.offsetHeight || 0;
+      const topInset = section ? map.getBoundingClientRect().top - section.getBoundingClientRect().top : 140;
+      const bottomPadding = section ? parseFloat(getComputedStyle(section).paddingBottom) || 0 : 24;
+      const height = Math.floor(window.innerHeight - navHeight - topInset - bottomPadding - 16);
+      if (width > 0) setSize(old => old.width === width && old.height === height ? old : { width, height });
+    };
+    update();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(map);
+    const section = map.closest("#skills");
+    const heading = section?.querySelector(".section-title");
+    const toolbar = section?.querySelector(".skills-toolbar");
+    if (heading) observer?.observe(heading);
+    if (toolbar) observer?.observe(toolbar);
+    window.addEventListener("resize", update);
+    return () => { observer?.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
+
+  const layout = getConstellationLayout(size.width || 960, size.height || 410, active);
+  const { width, height, nodes, leaves } = layout;
+  const source = active === null ? null : nodes[active];
+  const edges = [[0,1],[1,2],[2,5],[5,4],[4,3],[3,0],[0,4],[1,4],[2,3]];
+  const toggle = index => setActive(previous => previous === index ? null : index);
+
   return (
-    <>
+    <div className="skills-constellation">
       <Reveal className="skills-toolbar" delay={70}>
         <span className="skills-summary">{skills.length} categories <i /> {total} skills</span>
       </Reveal>
-      <MotionConfig reducedMotion="user">
-        <LayoutGroup id="skills-explorer">
-          <div className="skills-grid">
-            {skills.map((skill, i) => (
-              <Reveal key={skill.title} className="skill-shell" delay={i * 75}>
-                <SkillCard skill={skill} index={i} open={active === i}
-                  reduce={reduce}
-                  onToggle={() => setActive(current => current === i ? null : i)} />
-              </Reveal>
-            ))}
-          </div>
-        </LayoutGroup>
-      </MotionConfig>
-    </>
-  );
-}
-
-function SkillCard({ skill, index, open, onToggle, reduce }) {
-  const panelId = `skill-panel-${index}`;
-  const triggerId = `skill-trigger-${index}`;
-  const layoutTransition = reduce ? { duration: 0 } : skillSpring;
-  return (
-    <motion.div
-      layout={!reduce}
-      initial={false}
-      transition={{ layout: layoutTransition }}
-      style={{ borderRadius: 18 }}
-      className={`glass-card skill-card ${skill.ai ? "ai-card" : ""} ${open ? "open" : ""}`}
-    >
-      <motion.button layout={reduce ? false : "position"}
-        transition={{ layout: layoutTransition }}
-        whileTap={reduce ? undefined : { scale: 0.985 }}
-        id={triggerId} type="button" className="skill-head"
-        aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onToggle}>
-        {open && <motion.span className="skill-active-glow"
-          layoutId={reduce ? undefined : "active-skill-glow"}
-          transition={layoutTransition} aria-hidden="true" />}
-        <span className="skill-category-icon" aria-hidden="true">{skillCategoryIcons[index]}</span>
-        <span className="skill-heading">
-          <span className="skill-index">{String(index + 1).padStart(2, "0")} / CATEGORY</span>
-          <span className="skill-title">{skill.title}</span>
-          <span className="skill-count">{skill.items.length} technologies</span>
-        </span>
-        <span className="skill-plus" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-            <path d="M5 12h14" />
-            <motion.path d="M12 5v14" initial={false}
-              animate={{ opacity: open ? 0 : 1, scaleY: open ? 0 : 1 }}
-              style={{ transformOrigin: "center" }} transition={reduce ? { duration: 0 } : { duration: .16 }} />
-          </svg>
-        </span>
-      </motion.button>
-      <AnimatePresence initial={false} mode="popLayout">
-        {open && (
-          <motion.div key="detail" id={panelId} role="region" aria-labelledby={triggerId}
-            className="skill-modern-body" layout={reduce ? false : "position"}
-            initial={reduce ? false : { opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -5, transition: { duration: .12 } }}
-            transition={{ duration: reduce ? 0 : .20, layout: layoutTransition }}>
-            <span className="skill-details-label">TECH STACK <i /></span>
-            <ul className="skill-tiles">
-              {skill.items.map((item, j) => (
-                <motion.li key={item.name} className="skill-tile"
-                  initial={reduce ? false : { opacity: 0, y: 9, scale: .96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={reduce ? { duration: 0 } : { ...skillSpring, delay: .025 + j * .018 }}
-                  whileHover={reduce ? undefined : { y: -2 }}>
-                  <span className="skill-icon" aria-hidden="true">{item.icon}</span>
-                  <span>{item.name}</span>
-                </motion.li>
+      <div ref={mapRef} className="constellation-canvas" data-open={active !== null} data-compact={layout.compact}
+        aria-label="Interactive skill constellation"
+        onClick={event => { if (event.target === event.currentTarget) setActive(null); }}
+        onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setActive(null); } }}
+        style={{ height: size.width ? height : 410 }}>
+        {size.width > 0 && (
+          <>
+            <svg className="constellation-lines" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+              {Array.from({ length: 70 }, (_, i) => (
+                <circle key={i} cx={(i * 71.13 + 31) % width} cy={(i * 43.81 + 17) % height}
+                  r={i % 9 === 0 ? 1.5 : .65} fill={i % 5 === 0 ? "#e32935" : "#b5a5ab"} opacity={i % 9 === 0 ? .65 : .3} />
               ))}
-            </ul>
-          </motion.div>
+              {edges.map(([a,b],i) => (
+                <path key={i} className="constellation-main-line"
+                  d={`M${nodes[a].x} ${nodes[a].y}L${nodes[b].x} ${nodes[b].y}`}
+                  opacity={active === null ? .65 : active === a || active === b ? .42 : .14}/>
+              ))}
+              {source && leaves.map((leaf,i) => {
+                const bend = source.y + (leaf.y - source.y) * .53;
+                return <path key={`${active}-${i}`} className="constellation-branch-line" pathLength="1"
+                  style={{ "--branch-delay": `${i * 32}ms` }}
+                  d={`M${source.x} ${source.y}C${source.x} ${bend} ${leaf.x} ${bend} ${leaf.x} ${leaf.y}`}/>;
+              })}
+            </svg>
+            {nodes.map((point,index) => (
+              <button key={skills[index].title} type="button"
+                id={`constellation-trigger-${index}`}
+                className={`constellation-node ${index >= 3 ? "is-lower" : ""} ${active === index ? "is-active" : active !== null ? "is-muted" : ""}`}
+                aria-label={`${skills[index].title}, ${skills[index].items.length} technologies`}
+                aria-expanded={active === index}
+                aria-controls={active === index ? `constellation-branch-${index}` : undefined}
+                onClick={() => toggle(index)} style={{ left:point.x, top:point.y }}>
+                <span className="constellation-label">{skills[index].title}</span>
+                <span className="constellation-count">{skills[index].items.length}</span>
+                <span className="constellation-chevron" aria-hidden="true">
+                  <svg viewBox="0 0 16 10" fill="none" focusable="false">
+                    <path d="M2 2L8 8L14 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </button>
+            ))}
+            {active !== null && (
+              <ul key={active} id={`constellation-branch-${active}`} className="constellation-branches"
+                aria-labelledby={`constellation-trigger-${active}`}>
+                {skills[active].items.map((item,index) => (
+                  <li key={item.name} className="constellation-leaf"
+                    style={{ left:leaves[index].x, top:leaves[index].y, width:leaves[index].width, "--branch-delay":`${index * 32}ms` }}>
+                    <span className="constellation-leaf-icon" aria-hidden="true">{item.icon}</span>
+                    <span className="constellation-leaf-label">{item.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
         )}
-      </AnimatePresence>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
@@ -1333,6 +1488,77 @@ const CONTACT_SEATED_HERO = "data:image/webp;base64,UklGRpqUAQBXRUJQVlA4WAoAAAAQ
 
 // Page 6 only: a quiet midnight mountain overlook.
 // Page 5: compact hackathon workstation with a chair targeted by the hero sequence.
+
+// A small projected 3D mortarboard mesh, with no external models or textures.
+function getGraduationCapFaces(angle) {
+  const yaw = angle, pitch = Math.PI / 6.2;
+  const cs = Math.cos(yaw), sn = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const project = ([x,y,z]) => {
+    const rx=x*cs+z*sn, rz=-x*sn+z*cs;
+    return {x:180+rx,y:70-y*cp+rz*sp,depth:rz*cp+y*sp};
+  };
+  const square = y => [[-51,y,-51],[51,y,-51],[51,y,51],[-51,y,51]];
+  const top = square(14), bottom=square(8);
+  const faces=[];
+  const add=(id,points,fill,stroke="#77717e")=>{
+    const vertices=points.map(project);
+    faces.push({id,points:vertices.map(v=>v.x.toFixed(2)+","+v.y.toFixed(2)).join(" "),fill,stroke,
+      depth:vertices.reduce((sum,v)=>sum+v.depth,0)/vertices.length});
+  };
+  const n=16;
+  for(let i=0;i<n;i++){
+    const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n;
+    const pt=(r,y,t)=>[r*Math.cos(t),y,r*Math.sin(t)];
+    const glow=.5+.5*Math.cos(a+yaw-.9);
+    const tone=Math.round(28+26*glow);
+    add("crown-"+i,[pt(30,-32,a),pt(30,-32,b),pt(28,8,b),pt(28,8,a)],
+      "rgb("+tone+","+tone+","+(tone+6)+")","#34343d");
+  }
+  for(let i=0;i<4;i++) {
+    const j=(i+1)%4;
+    add("edge-"+i,[bottom[i],bottom[j],top[j],top[i]],i%2?"#202025":"#2e2e35","#77616b");
+  }
+  add("board",top,"url(#graduation-cap-metal)","#8b7a85");
+  const tassel=[[0,15,0],[50,15,50],[52,9,52],[52,-23,52]].map(project);
+  const tasselPath=tassel.map((v,i)=>(i?"L":"M")+v.x.toFixed(2)+" "+v.y.toFixed(2)).join(" ");
+  return {faces:faces.sort((a,b)=>a.depth-b.depth),tasselPath,tip:tassel.at(-1)};
+}
+
+function GraduationCapDisplay({active}) {
+  const reduceMotion = useReducedMotion();
+  const [angle,setAngle] = useState(.58);
+  useEffect(()=>{
+    if(!active || reduceMotion) return;
+    let frame=0, last=0;
+    const start=performance.now();
+    const animate=now=>{
+      // A low-frequency mesh update keeps this isolated from the main scene.
+      if(now-last>=40){setAngle(.58+(now-start)*.00028);last=now;}
+      frame=requestAnimationFrame(animate);
+    };
+    frame=requestAnimationFrame(animate);
+    return ()=>cancelAnimationFrame(frame);
+  },[active,reduceMotion]);
+  const {faces,tasselPath,tip}=getGraduationCapFaces(angle);
+  return (
+    <div className="graduation-hat" data-active={active} aria-hidden="true">
+      <svg viewBox="72 -2 216 154" fill="none" focusable="false">
+        <defs>
+          <linearGradient id="graduation-cap-metal" x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#65636d"/><stop offset=".4" stopColor="#34343d"/><stop offset="1" stopColor="#17171d"/>
+          </linearGradient>
+        </defs>
+        <g className="graduation-cap-float">
+          {faces.map(face=><polygon key={face.id} points={face.points} fill={face.fill} stroke={face.stroke} strokeWidth=".7" strokeLinejoin="round"/>)}
+          <path d={tasselPath} stroke="#d9475d" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d={"M"+tip.x+" "+tip.y+"v8"} stroke="#b9213a" strokeWidth="4" strokeLinecap="round"/>
+          <circle cx="180" cy={70-15*Math.cos(Math.PI/6.2)} r="2.1" fill="#c34456"/>
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 function EducationStaircase() {
   // Open-riser staircase with an outer handrail, distinct from the previous central-column spiral.
   const n=16, cx=124, rx=58, ry=18, rise=15.5, start=-2.18;
@@ -1372,6 +1598,56 @@ function EducationStaircase() {
       <circle cx="125" cy="36" r="6" fill="url(#stair43-rail)"/>
     </svg>
   </div>;
+}
+
+
+function getAchievementTrail(cards, width, height) {
+  if(cards.length !== 3 || width <= 0 || height <= 0) return null;
+  const centers=cards.map(c=>({x:c.left+c.width/2,top:c.top,bottom:c.top+c.height}));
+  const stacked=Math.abs(centers[0].x-centers[1].x)<8;
+  const extra=stacked?0:52;
+  const path=centers.slice(0,-1).map((from,i)=>{
+    const to=centers[i+1];
+    if(stacked) {
+      const gap=to.top-from.bottom, bend=gap/2;
+      return "M"+from.x+" "+from.bottom+" C"+(from.x+12)+" "+(from.bottom+bend)+" "+(to.x-12)+" "+(to.top-bend)+" "+to.x+" "+to.top;
+    }
+    // Bow below both card edges so the energy line stays in the open space.
+    const low=Math.max(from.bottom,to.bottom)+35;
+    return "M"+from.x+" "+from.bottom+" C"+from.x+" "+low+" "+to.x+" "+low+" "+to.x+" "+to.bottom;
+  }).join(" ");
+  return {path,width,height:height+extra,stacked};
+}
+
+function AchievementEnergyTrail({active}) {
+  const svgRef=useRef(null);
+  const [drawing,setDrawing]=useState(null);
+  useEffect(()=>{
+    const grid=svgRef.current?.parentElement;
+    if(!grid)return;
+    const cards=Array.from(grid.querySelectorAll(".milestone-card"));
+    const update=()=>{
+      const next=getAchievementTrail(cards.map(card=>({left:card.offsetLeft,top:card.offsetTop,width:card.offsetWidth,height:card.offsetHeight})),grid.clientWidth,grid.clientHeight);
+      if(next)setDrawing(old=>old&&old.path===next.path&&old.width===next.width&&old.height===next.height?old:next);
+    };
+    update();
+    const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(update):null;
+    observer?.observe(grid);
+    cards.forEach(card=>observer?.observe(card));
+    window.addEventListener("resize",update);
+    return ()=>{observer?.disconnect();window.removeEventListener("resize",update);};
+  },[]);
+  return (
+    <svg ref={svgRef} className="achievement-energy-trail" aria-hidden="true" focusable="false"
+      data-active={active} viewBox={drawing?"0 0 "+drawing.width+" "+drawing.height:"0 0 1 1"}
+      style={{height:drawing?drawing.height:0}} fill="none" preserveAspectRatio="none">
+      {drawing&&<>
+        <path d={drawing.path} className="achievement-energy-halo" strokeLinecap="round"/>
+        <path d={drawing.path} className="achievement-energy-line" strokeLinecap="round"/>
+        <path d={drawing.path} className="achievement-energy-pulse" pathLength="1" strokeLinecap="round"/>
+      </>}
+    </svg>
+  );
 }
 
 function HackathonWorkstation() {
@@ -1595,7 +1871,7 @@ function HomeAmbientParticles({ active }) {
       }
     };
     const tick = (time) => {
-      if (time - last >= 33) { draw(time); last = time; }
+      if (time - last >= (width < 900 ? 42 : 33)) { draw(time); last = time; }
       frame = requestAnimationFrame(tick);
     };
     const sync = () => {
@@ -1612,7 +1888,7 @@ function HomeAmbientParticles({ active }) {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
       seed = 4819;
-      const count = Math.min(1200, Math.max(160, Math.round(width * height / 1050)));
+      const count = Math.min(width < 900 ? 480 : 1000, Math.max(130, Math.round(width * height / (width < 900 ? 1450 : 1050))));
       const clusters = Array.from({length: 30}, () => [random(), random()]);
       particles = Array.from({length: count}, (_, i) => {
         const cluster = clusters[i % clusters.length];
@@ -1919,7 +2195,7 @@ function DeveloperTerminal({ active }) {
     }
     const timer = window.setInterval(() => {
       setTypedCount(count => Math.min(count + 1, FINALE_CODE.length));
-    }, 30);
+    }, 18);
     return () => window.clearInterval(timer);
   }, [active, complete, reduceMotion]);
 
@@ -1929,7 +2205,7 @@ function DeveloperTerminal({ active }) {
       const next = outputCount + 1;
       setOutputCount(next);
       if (next >= FINALE_OUTPUT.length) setRunning(false);
-    }, 420);
+    }, 240);
     return () => window.clearTimeout(timer);
   }, [running, outputCount, active]);
 
@@ -2007,6 +2283,14 @@ function App() {
   const activePage = useActivePage();
   const [ringRef, ringIn] = useInView(0.4);
 
+  // Preserve section geometry for scroll navigation, but prevent inactive
+  // sections from receiving keyboard focus or interaction.
+  useEffect(() => {
+    const sections = pages.map(([id]) => document.getElementById(id)).filter(Boolean);
+    sections.forEach(section => { section.inert = section.id !== activePage; });
+    return () => { sections.forEach(section => { section.inert = false; }); };
+  }, [activePage]);
+
   useEffect(() => {
     const handleEsc = (e) => {
       if (e.key === "Escape") { setSelectedProject(null); setMenuOpen(false); }
@@ -2016,7 +2300,7 @@ function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className="app" data-active-page={activePage}>
       {/* Animated particle background */}
       <ParticleBackground />
       <HomeAmbientParticles active={activePage === "home"} />
@@ -2046,7 +2330,7 @@ function App() {
       </nav>
 
       {/* HERO */}
-      <section id="home" className="hero">
+      <section id="home" data-page-visible={activePage === "home"} className="hero">
         <HomeWorldMap active={activePage === "home"} />
         <HomeIntroduction active={activePage === "home"} />
         <MonoPortraitParticles src={me} active={activePage === "home"} />
@@ -2054,20 +2338,13 @@ function App() {
         <div className="hero-meta hero-meta-l">Full Stack AI Engineer</div>
         <div className="hero-meta hero-meta-r"><i /> Open to work</div>
 
-        <div className="hero-left">
-          <div className="hero-buttons">
-            <a href="#projects" className="primary-btn">View Projects</a>
-            <a href="mailto:bpreetham58@gmail.com" className="secondary-btn">Hire Me</a>
-          </div>
-        </div>
-
         <h1 className="hero-name">
           Preetham <em>B</em><span className="dot">.</span>
         </h1>
       </section>
 
       {/* SKILLS */}
-      <section id="skills" className="skills-section" data-slide="left">
+      <section id="skills" data-page-visible={activePage === "skills"} className="skills-section" data-slide="left">
         <Snow />
         <h2 className="section-title cinematic-title"><span>Skills &amp; Technologies</span></h2>
         <div className="scene-content">
@@ -2076,7 +2353,7 @@ function App() {
       </section>
 
       {/* PROJECTS */}
-      <section id="projects" data-slide="right">
+      <section id="projects" data-page-visible={activePage === "projects"} data-slide="right">
         <h2 className="section-title cinematic-title"><span>Featured Projects</span></h2>
         <div className="scene-content">
 
@@ -2091,7 +2368,10 @@ function App() {
               <img src={project.image} alt={`${project.name} illustrated interface preview`} />
               <h3>{project.name}</h3>
               <p>{project.short}</p>
-              <button className="view-btn" aria-label={`View ${project.name}`}>
+              <div className="tech-tags project-tech-tags">
+                {project.tech.map(tech => <span className="tag" key={tech}>{tech}</span>)}
+              </div>
+              <button type="button" className="view-btn" aria-label={`View ${project.name}`}>
                 View Details
               </button>
             </Reveal>
@@ -2101,7 +2381,7 @@ function App() {
       </section>
 
       {/* EDUCATION */}
-      <section id="education" data-slide="left">
+      <section id="education" data-page-visible={activePage === "education"} data-slide="left">
         <EducationStaircase />
         <h2 className="section-title cinematic-title"><span>Education</span></h2>
         <div className="scene-content">
@@ -2142,31 +2422,51 @@ function App() {
             <small>CGPA</small>
           </div>
         </Reveal>
+        <GraduationCapDisplay active={activePage === "education"} />
         </div>
       </section>
 
       {/* ACHIEVEMENTS */}
-      <section id="achievements" data-slide="right">
+      <section id="achievements" data-page-visible={activePage === "achievements"} data-slide="right">
         <HackathonWorkstation />
         <h2 className="section-title cinematic-title"><span>Achievements</span></h2>
         <div className="scene-content">
 
         <div className="achievements-grid">
-          <Reveal className="glass-card" delay={0}>
-            <h3>🏆 Hackfest'25 Finalist</h3>
-            <p>Selected among 600 teams at national-level hackathon.</p>
+          <Reveal className="glass-card milestone-card" delay={0}>
+            <div className="milestone-metric">
+              <span className="milestone-icon"><FaUsers aria-hidden="true" /></span>
+              <strong>Team Lead</strong>
+            </div>
+            <h3>Youth for Seva</h3>
+            <span className="milestone-meta">Chiguru 2024</span>
+            <p>Volunteering &amp; Leadership</p>
           </Reveal>
-
-          <Reveal className="glass-card" delay={150}>
-            <h3>🥉 HaccVerse'25</h3>
-            <p>Secured 3rd Place in Open Innovation Category.</p>
+          <Reveal className="glass-card milestone-card" delay={110}>
+            <div className="milestone-metric">
+              <span className="milestone-icon"><FaMedal aria-hidden="true" /></span>
+              <strong>3rd Place</strong>
+            </div>
+            <h3>HaccVerse'25</h3>
+            <span className="milestone-meta">REVA University · March 2025</span>
+            <p>Secured third place in the Open Innovation category of a 24-hour hackathon.</p>
           </Reveal>
+          <Reveal className="glass-card milestone-card" delay={220}>
+            <div className="milestone-metric">
+              <span className="milestone-icon"><FaTrophy aria-hidden="true" /></span>
+              <strong>Top 60</strong>
+            </div>
+            <h3>Hackfest'25 Finalist</h3>
+            <span className="milestone-meta">NMAMIT, Nitte · April 2025</span>
+            <p>Selected as a finalist among 600+ teams in a 36-hour national-level hackathon.</p>
+          </Reveal>
+          <AchievementEnergyTrail active={activePage === "achievements"} />
         </div>
         </div>
       </section>
 
       {/* FINALE */}
-      <section id="contact" className="developer-terminal" aria-label="Developer terminal finale">
+      <section id="contact" data-page-visible={activePage === "contact"} className="developer-terminal" aria-label="Developer terminal finale">
         <ContactFinale />
         <DeveloperTerminal active={activePage === "contact"} />
         <a href="#home" className="dt-back-top">Back to top <span aria-hidden="true">↑</span></a>

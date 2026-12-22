@@ -922,8 +922,7 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 @keyframes homeMapAppear { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
 @keyframes homeMapRoute { to { stroke-dashoffset:-44; } }
 @keyframes homeMapPulse { 0% { opacity:.7; transform:scale(.65); } 80%,100% { opacity:0; transform:scale(1.85); } }
-/* Hide the decoration where the central portrait needs all available space. */
-@media (max-width: 1050px), (max-height: 560px) { #home .home-world-map { display:none; } }
+/* The map is repositioned, not hidden, on narrow screens. */
 @media (prefers-reduced-motion:reduce) { #home .home-world-map, #home .home-map-route, #home .home-map-pulse { animation:none; } }
 
 /* Page 1: full-bleed, fine crimson particle field, behind all foreground objects. */
@@ -1279,7 +1278,6 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 @media (max-width: 900px), (pointer: coarse) {
   html { scroll-snap-type: none; scroll-behavior: smooth; }
   .app > section { scroll-snap-align: none; scroll-snap-stop: normal; }
-  .scroll-runner-track { display: none !important; }
   section[data-slide] { --slide-x: 0px; }
   .reveal { transform: translateY(10px); transition-duration: .4s; }
   .reveal.in, .reveal:focus-within { transform: none; }
@@ -1401,4 +1399,508 @@ html.cinematic-busy { overscroll-behavior-y: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { transform: none; }
+}
+
+
+/* ===== Unified page rhythm, visible map and faster animation timing ===== */
+:root { --page-gutter: clamp(16px, 4vw, 40px); }
+/* Speed the visual reveals alongside the faster character timeline. */
+.reveal { transition-duration: .38s, .38s, .2s; transition-delay: min(var(--d, 0ms), 100ms), min(var(--d, 0ms), 100ms), 0ms; }
+.portfolio-cinematic section[data-scene-stage="ready"] > .scene-content { transition-duration: .28s; }
+.portfolio-cinematic :is(#skills,#projects,#education,#achievements)[data-stunt-reveal="true"] .reveal { animation-duration: .24s; animation-delay: 0ms; }
+.cinematic-title[data-impact] > span { animation-duration: .4s; }
+.nav-active-pill { transition-duration: .25s; }
+.edu-cgpa { transition-duration: .85s; transition-delay: .1s; }
+#home .hero-name { animation-duration: .65s; animation-delay: .1s; }
+#home .hero-left { animation-duration: .45s; animation-delay: .2s; }
+#home .hero-meta { animation-duration: .55s; animation-delay: .1s; }
+#home .home-world-map { animation-duration: .45s; animation-delay: .1s; }
+#home .home-introduction :is(.home-intro-label, .home-intro-heading > span, .home-intro-rule, p) { animation-duration: .38s; animation-delay: .17s; }
+#home .home-map-route { animation-duration: 6s; }
+#home .home-map-pulse { animation-duration: 2.2s; }
+
+/* A dedicated compact row keeps the full world map legible on tablets/phones. */
+@media (max-width: 1050px) {
+  #home .home-world-map {
+    display: block; position: relative; inset: auto; z-index: 2; order: 2;
+    width: min(82%, 410px); visibility: visible;
+    margin: 10px auto 0;
+  }
+  #home .portrait { order: 0; height: clamp(170px, 36svh, 310px); }
+  #home .hero-name { order: 1; }
+  #home .home-introduction { order: 3; margin-top: 12px; }
+  #home .hero-left { order: 4; margin-top: 16px; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  html { scroll-snap-type: y proximity; }
+  .app > section { scroll-snap-align: start; scroll-snap-stop: normal; }
+  .scroll-runner-track { pointer-events: none; }
+  /* Reduced density and shorter transitions reduce the repaint load on touch devices. */
+  .glass-card, .dt-window { backdrop-filter: none; }
+}
+@media (max-width: 900px) {
+  .app > section:not(#home):not(#education):not(#achievements):not(#contact),
+  .app > #education, .app > #achievements {
+    min-height: calc(100svh - var(--nav-h)); padding: 28px var(--page-gutter);
+    justify-content: center; gap: 15px;
+  }
+  #education .education-staircase { width: clamp(122px, 25vw, 185px); margin: 0 12px 0 0; }
+  #achievements .achievement-workstation { width: clamp(132px, 28vw, 200px); }
+  .section-title { margin-bottom: 15px; }
+  .skills-grid, .projects-grid, .achievements-grid { gap: 10px; }
+  .skill-head { min-height: 72px; padding: 12px; }
+  .project-card { padding-bottom: 13px; }
+  .project-card img { margin-bottom: 9px; }
+  .project-card h3 { font-size: 1.1rem; }
+  .project-card .view-btn { margin-top: 9px; }
+  #contact .contact-finale { height: 230px; }
+  .app > #contact.developer-terminal { min-height: calc(100svh - var(--nav-h)); padding: 26px var(--page-gutter) calc(248px + 2cm); }
+  #contact .finale-campus { width: clamp(165px, 40vw, 240px); }
+  #contact .contact-parked-scene { width: clamp(145px, 33vw, 205px); }
+}
+@media (max-width: 600px) {
+  .app > #home { padding: 24px var(--page-gutter); gap: 0; }
+  #home .hero-meta-l { top: 8px; left: 16px; right: 16px; }
+  #home .portrait { height: clamp(160px, 32svh, 270px); margin-top: 8px; }
+  #home .hero-name { margin-top: -.35em; font-size: clamp(2.6rem, 12vw, 4.5rem); }
+  #home .home-world-map { width: min(82%, 325px); margin-top: 7px; }
+  #home .home-introduction { margin-top: 9px; }
+  #home .home-intro-label { margin-bottom: 5px; }
+  #home .home-intro-rule { margin: 7px auto; }
+  #home .home-introduction p { font-size: .82rem; line-height: 1.45; }
+  #home .hero-left { margin-top: 12px; }
+  #education .education-staircase { width: clamp(123px, 34vw, 170px); align-self: flex-end; }
+  #education .edu-card { padding: 13px; }
+  #achievements .achievement-workstation { width: clamp(140px, 36vw, 180px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-snap-type: none; scroll-behavior: auto; }
+  .scroll-runner-track { display: none !important; }
+  #home .home-world-map, #home .home-map-route, #home .home-map-pulse { animation: none; }
+}
+
+/* ===== Page heading alignment and scene isolation ===== */
+/* Preserve the full-page canvas, but anchor content to the top of each page
+   instead of leaving a large empty area below the sticky navigation. */
+.app > #skills,
+.app > #projects,
+.app > #education,
+.app > #achievements {
+  justify-content: flex-start;
+  padding-top: clamp(26px, 4.5svh, 42px);
+}
+#projects > .section-title,
+#education > .section-title,
+#achievements > .section-title { margin-bottom: 24px; }
+#skills > .section-title { margin-bottom: 8px; }
+#skills .skills-toolbar { margin-bottom: 16px; }
+
+/* The desktop nav is transparent and sticky; the bottom of the preceding
+   section can otherwise appear alongside the nav as the next page becomes active.
+   Keep these decorative SVGs in their own active page without changing their
+   geometry, scroll height, or the runner's stair/chair anchor coordinates. */
+@media (min-width: 901px) and (pointer: fine) {
+  .app[data-active-page]:not([data-active-page="education"]) #education .education-staircase,
+  .app[data-active-page]:not([data-active-page="achievements"]) #achievements .achievement-workstation {
+    visibility: hidden;
+  }
+  .app[data-active-page="education"] #education .education-staircase,
+  .app[data-active-page="achievements"] #achievements .achievement-workstation {
+    visibility: visible;
+  }
+}
+@media (max-width: 900px) {
+  .app > #skills,
+  .app > #projects,
+  .app > #education,
+  .app > #achievements { padding-top: 24px; padding-bottom: 22px; justify-content: flex-start; }
+  #projects > .section-title,
+  #education > .section-title,
+  #achievements > .section-title { margin-bottom: 15px; }
+  #education > .cinematic-title,
+  #achievements > .cinematic-title { margin-bottom: 0; }
+  #skills .skills-toolbar { margin-bottom: 12px; }
+}
+
+/* ===== SKILLS: CLICKABLE CONSTELLATION AND TECHNOLOGY BRANCHES ===== */
+#skills .skills-constellation { width: 100%; min-width: 0; }
+#skills .skills-constellation .skills-toolbar { margin-bottom: 0; }
+#skills .constellation-canvas {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  isolation: isolate;
+  margin: 3px auto 0;
+}
+#skills .constellation-lines {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: hidden; pointer-events: none;
+}
+.constellation-main-line {
+  fill: none; stroke: #ad303c; stroke-width: 1.15;
+  stroke-dasharray: 3 7; transition: opacity .22s;
+}
+.constellation-branch-line {
+  fill: none; stroke: #e34351; stroke-width: 1.65;
+  stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 5px #d7192155);
+  animation: constellation-trace .32s ease-out var(--branch-delay, 0ms) forwards;
+}
+@keyframes constellation-trace { to { stroke-dashoffset: 0; } }
+
+#skills .constellation-node {
+  position: absolute; z-index: 3;
+  display: grid; place-items: center;
+  width: clamp(66px, 7vw, 90px); height: clamp(66px, 7vw, 90px);
+  padding: 0; border-radius: 50%; border: 1px solid #8d3440;
+  background: radial-gradient(circle at 42% 38%, #39191e 0%, #170e11 58%, #100e10 100%);
+  color: #f5eeee; font: inherit; cursor: pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 22px #d719211c, inset 0 0 15px #d7192112;
+  transition: border-color .2s, background .2s, box-shadow .2s, opacity .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+#skills .constellation-node::before,
+#skills .constellation-node::after {
+  content: ""; position: absolute; inset: -9px;
+  border: 1px solid #a82a3a66; border-radius: 50%; pointer-events: none;
+}
+#skills .constellation-node::after { inset: -17px; border-style: dashed; border-color: #a82a3a33; }
+#skills .constellation-count { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+#skills .constellation-label {
+  position: absolute; bottom: calc(100% + 18px); left: 50%;
+  width: max-content; max-width: 190px; transform: translateX(-50%);
+  text-align: center; font-weight: 600; font-size: clamp(.75rem, 1.3vw, 1rem);
+  line-height: 1.3; color: #e9e3e5; text-shadow: 0 2px 10px #000;
+}
+#skills .constellation-node.is-muted { opacity: .68; }
+#skills .constellation-node:is(:hover, :focus-visible, .is-active) {
+  opacity: 1; border-color: #ff6775; background: radial-gradient(circle, #8d202e, #3b121a 75%);
+  box-shadow: 0 0 30px #e3293555, inset 0 0 16px #e3293538;
+}
+#skills .constellation-node:focus-visible { outline-offset: 5px; }
+#skills .constellation-node.is-active::before { animation: constellation-pulse 1.6s ease-in-out infinite; border-color: #fa5668; }
+@keyframes constellation-pulse { 0%,100% { opacity:.65; transform:scale(1); } 50% {opacity:.3; transform:scale(1.12);} }
+#skills .constellation-branches { position: absolute; inset: 0; z-index: 2; list-style: none; pointer-events: none; }
+#skills .constellation-leaf {
+  display: flex; flex-direction: row; justify-content: center; align-items: center;
+  gap: 7px; position: absolute; min-height: 52px;
+  padding: 9px 8px; background: rgba(22,17,20,.94);
+  border: 1px solid #9d3543; border-radius: 999px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px #a62c3630; color: #f1e9ec;
+  animation: constellation-leaf-in .24s var(--ease) var(--branch-delay,0ms) both;
+}
+#skills .constellation-leaf-icon { color: #ff6979; flex: none; display: grid; place-items: center; font-size: 1.1rem; }
+#skills .constellation-leaf-label { min-width: 0; max-width: 100%; font-size: .76rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
+@keyframes constellation-leaf-in {
+  from { opacity: 0; transform: translate(-50%,-50%) scale(.72); }
+  to { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+}
+
+/* ===== PROJECTS: enlarged cards, full descriptions and stack ===== */
+#projects { max-width: 1220px; }
+#projects .projects-grid { align-items: stretch; gap: clamp(14px, 1.6vw, 22px); }
+#projects .project-card {
+  display: flex; flex-direction: column; min-width: 0; padding: clamp(16px, 1.6vw, 24px);
+  border-radius: 24px; height: 100%;
+}
+#projects .project-card img { aspect-ratio: 9 / 5; margin-bottom: 18px; }
+#projects .project-card h3 { font-size: clamp(1.22rem, 1.75vw, 1.65rem); margin-bottom: 8px; padding-inline: 0; }
+#projects .project-card p {
+  display: block; overflow: visible; padding: 0;
+  font-size: clamp(.88rem, 1.15vw, 1rem); line-height: 1.58;
+  -webkit-line-clamp: unset;
+}
+#projects .project-tech-tags { gap: 6px; margin: 16px 0 18px; }
+#projects .project-tech-tags .tag { padding: 5px 10px; font-size: .69rem; border-radius: 8px; }
+#projects .view-btn { align-self: flex-start; margin: auto 0 0; min-height: 38px; }
+
+/* ===== ACHIEVEMENTS: larger milestone showcase ===== */
+#achievements .achievements-grid { align-items: stretch; gap: 16px; }
+#achievements .milestone-card { display: flex; flex-direction: column; padding: clamp(21px, 2.7vw, 36px); }
+#achievements .milestone-metric { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+#achievements .milestone-icon {
+  width: 50px; height: 50px; flex: 0 0 50px;
+  display: grid; place-items: center; color: #f25264;
+  background: #32151d; border: 1px solid #86313e; border-radius: 14px; font-size: 1.45rem;
+}
+#achievements .milestone-metric strong { font-size: clamp(1.7rem, 3.3vw, 2.75rem); color: #f4f1f2; font-weight: 700; letter-spacing: -.045em; line-height: 1.1; }
+#achievements .milestone-card h3 { font-size: clamp(1.15rem, 1.6vw, 1.4rem); margin-bottom: 6px; }
+#achievements .milestone-meta { color: #df8992; font-size: .78rem; }
+#achievements .milestone-card p { margin: 14px 0 20px; color: #b2adb0; font-size: .94rem; line-height: 1.6; }
+#achievements .milestone-project {
+  margin-top: auto; padding-top: 12px; border-top: 1px solid #30272c; font-size: .8rem; color: #aaa3a7;
+}
+#achievements .milestone-project strong { color: #eae4e7; }
+#achievements .milestone-volunteer {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 16px;
+  padding: 20px 25px; min-width: 0;
+}
+#achievements .milestone-volunteer h3 { font-size: 1.04rem; margin-bottom: 4px; }
+#achievements .milestone-volunteer p { font-size: .88rem; color: #aaa3a7; }
+@media (min-width: 901px) {
+  .app > #achievements { padding-bottom: clamp(150px, 19vh, 210px); }
+}
+@media (max-width: 900px) {
+  #skills .constellation-node { width: 58px; height: 58px; }
+  #skills .constellation-node::before { inset: -6px; }
+  #skills .constellation-node::after { inset: -12px; }
+  #skills .constellation-label { max-width: 135px; bottom: calc(100% + 10px); font-size: .76rem; }
+  #skills .constellation-count { font-size: 1.45rem; }
+  #skills .constellation-leaf { min-height: 48px; padding: 8px; }
+  #skills .constellation-leaf-label { font-size: .72rem; }
+  #achievements .milestone-card { padding: 22px; }
+  #achievements .milestone-metric { margin-bottom: 14px; }
+  #achievements .milestone-volunteer { padding: 16px; }
+}
+@media (max-width: 600px) {
+  #skills .constellation-node { width: 51px; height: 51px; }
+  #skills .constellation-node::before { inset: -5px; }
+  #skills .constellation-node::after { inset: -10px; }
+  #skills .constellation-label { max-width: 128px; font-size: .72rem; }
+  #skills .constellation-leaf { gap: 5px; }
+  #skills .constellation-leaf-icon { font-size: .95rem; }
+  #projects .project-card h3 { font-size: 1.25rem; }
+  #projects .project-card img { margin-bottom: 12px; }
+  #projects .project-tech-tags { margin: 12px 0 14px; }
+  #achievements .milestone-icon { width: 43px; height: 43px; flex-basis: 43px; font-size: 1.2rem; }
+  #achievements .milestone-card p { margin: 10px 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #skills .constellation-branch-line { stroke-dashoffset: 0; animation: none; }
+  #skills .constellation-leaf, #skills .constellation-node.is-active::before { animation: none; }
+  #skills .constellation-canvas { transition: none; }
+}
+
+
+/* ===== Keep the full skill map in view ===== */
+#skills .constellation-canvas[data-compact="false"] .constellation-node {
+  width: 70px;
+  height: 70px;
+}
+#skills .constellation-canvas[data-compact="false"] .constellation-node::before {
+  inset: -7px;
+}
+#skills .constellation-canvas[data-compact="false"] .constellation-node::after {
+  inset: -13px;
+}
+#skills .constellation-canvas[data-compact="false"] .constellation-label {
+  bottom: calc(100% + 12px);
+  font-size: clamp(.78rem, 1.2vw, 1rem);
+}
+#skills .constellation-canvas[data-compact="false"] .is-lower .constellation-label {
+  bottom: auto;
+  top: calc(100% + 12px);
+}
+#skills .constellation-canvas[data-compact="false"] .constellation-count {
+  font-size: 1.8rem;
+}
+
+
+/* ===== Skills: integrated chevron and orbit segments ===== */
+#skills .constellation-count { transform: translateY(-4px); }
+#skills .constellation-chevron {
+  position: absolute; left: 50%; bottom: 9px;
+  width: 13px; height: 8px; color: #e27785;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#skills .constellation-chevron svg {
+  display: block; width: 100%; height: 100%;
+  transition: transform .2s var(--ease), color .2s;
+}
+#skills .constellation-node.is-active .constellation-chevron svg {
+  transform: rotate(180deg); color: #fff;
+}
+#skills .constellation-canvas .constellation-node::after {
+  border: 1.5px solid transparent;
+  border-top-color: #d94b5f;
+  border-bottom-color: #a93043;
+  opacity: .75;
+}
+#skills .constellation-canvas[data-open="false"] .constellation-node::after,
+#skills .constellation-canvas .constellation-node.is-active::after {
+  animation: constellation-orbit 8s linear infinite;
+}
+#skills .constellation-node:nth-of-type(2)::after { animation-delay: -1.3s; }
+#skills .constellation-node:nth-of-type(3)::after { animation-delay: -2.6s; }
+#skills .constellation-node:nth-of-type(4)::after { animation-delay: -3.9s; }
+#skills .constellation-node:nth-of-type(5)::after { animation-delay: -5.2s; }
+#skills .constellation-node:nth-of-type(6)::after { animation-delay: -6.5s; }
+@keyframes constellation-orbit {
+  0% { transform: rotate(0deg); opacity: .65; }
+  50% { opacity: .95; }
+  100% { transform: rotate(360deg); opacity: .65; }
+}
+@media (max-width: 900px) {
+  #skills .constellation-canvas[data-compact="true"] .constellation-chevron { bottom: 6px; width: 11px; height: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #skills .constellation-canvas .constellation-node::after,
+  #skills .constellation-canvas .constellation-node::before { animation: none !important; }
+  #skills .constellation-chevron svg { transition: none; }
+}
+
+/* ===== Achievements: chronological, staggered staircase ===== */
+#achievements .achievements-grid {
+  width: min(100%, 1000px);
+  margin-inline: auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --milestone-step: clamp(28px, 5vh, 48px);
+  grid-template-rows: repeat(2, var(--milestone-step)) auto repeat(2, var(--milestone-step));
+  gap: 0 18px;
+  align-items: stretch;
+}
+#achievements .milestone-card {
+  min-width: 0;
+  min-height: 210px;
+  padding: clamp(19px, 2vw, 28px);
+}
+#achievements .milestone-card:nth-child(1) { grid-column: 1; grid-row: 1 / 4; }
+#achievements .milestone-card:nth-child(2) { grid-column: 2; grid-row: 2 / 5; }
+#achievements .milestone-card:nth-child(3) { grid-column: 3; grid-row: 3 / 6; }
+#achievements .milestone-metric { gap: 10px; margin-bottom: 20px; }
+#achievements .milestone-metric strong {
+  font-size: clamp(1.4rem, 2.45vw, 2.15rem);
+  overflow-wrap: anywhere;
+}
+#achievements .milestone-icon {
+  width: 44px; height: 44px; flex-basis: 44px;
+  font-size: 1.3rem;
+}
+#achievements .milestone-card p { margin-bottom: 0; }
+@media (max-width: 900px) {
+  #achievements .achievements-grid {
+    width: min(100%, 540px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 14px;
+  }
+  #achievements .milestone-card:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 0;
+  }
+  #achievements .milestone-metric { margin-bottom: 12px; }
+}
+
+/* ===== Education: enlarged floating 3D graduation cap only ===== */
+#education .graduation-hat {
+  position: relative;
+  width: min(100%, 300px);
+  height: clamp(160px, 25svh, 215px);
+  margin: clamp(10px, 2vh, 20px) auto 0;
+  pointer-events: none;
+  user-select: none;
+}
+#education .graduation-hat svg {
+  width: 100%; height: 100%; display: block; overflow: visible;
+}
+#education .graduation-cap-float { animation: graduation-levitate 3.8s ease-in-out infinite; }
+#education .graduation-hat[data-active="false"] .graduation-cap-float {
+  animation-play-state: paused;
+}
+@keyframes graduation-levitate { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@media (min-width: 901px) {
+  .app > #education { padding-bottom: clamp(18px, 3vh, 32px); }
+}
+@media (max-width: 900px) {
+  #education .graduation-hat {
+    width: min(62%, 300px);
+    height: clamp(155px, 40vw, 240px);
+    margin: 16px auto 0 0;
+  }
+  #education .education-staircase {
+    position: absolute;
+    inset: auto var(--page-gutter) 22px auto;
+    width: clamp(105px, 28vw, 170px);
+    margin: 0;
+    align-self: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #education .graduation-hat,
+  #education .graduation-hat * { animation: none !important; }
+}
+
+/* ===== Achievements: animated energy trail beneath the staircase cards ===== */
+#achievements .achievements-grid {
+  position: relative;
+  isolation: isolate;
+}
+#achievements .milestone-card {
+  position: relative;
+  z-index: 1;
+}
+#achievements .achievement-energy-trail {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+#achievements .achievement-energy-halo {
+  stroke: #d92740;
+  stroke-width: 9;
+  opacity: .11;
+}
+#achievements .achievement-energy-line {
+  stroke: #ad3245;
+  stroke-width: 1.5;
+  opacity: .85;
+}
+#achievements .achievement-energy-pulse {
+  stroke: #ff6278;
+  stroke-width: 2.7;
+  stroke-dasharray: .12 .88;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 4px #eb324f);
+  animation: achievement-energy-flow 3.5s linear infinite;
+}
+#achievements .achievement-energy-trail[data-active="false"] .achievement-energy-pulse {
+  animation-play-state: paused;
+}
+@keyframes achievement-energy-flow { to { stroke-dashoffset: -1; } }
+@media (min-width: 901px) {
+  #achievements .achievements-grid { margin-bottom: 52px; }
+}
+@media (max-width: 900px) {
+  #achievements .achievements-grid { gap: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #achievements .achievement-energy-pulse { animation: none; }
+}
+
+/* Graduation cap is collected once, shrinks into the hand, and follows the head. */
+#education .graduation-hat svg {
+  transform: translate(var(--hat-x, 0px), var(--hat-y, 0px)) scale(var(--hat-scale, 1));
+  transform-origin: center;
+}
+#education .graduation-hat[data-cap-state="collecting"] .graduation-cap-float { animation-play-state: paused; }
+#education .graduation-hat[data-cap-state="worn"] svg { visibility: hidden; }
+.hero-graduation-cap { opacity: 0; }
+.scroll-runner-track[data-wearing-cap="true"] .hero-graduation-cap { opacity: 1; }
+.scroll-runner[data-airborne="true"] .hero-ground-shadow { opacity: 0; }
+
+/* ===== Page isolation: no neighboring section content or artwork ===== */
+/* Keep every section in document flow: the scroll controller, responsive
+   card heights, and character's SVG geometry continue to work normally. */
+.app > section[data-page-visible="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Some cinematic children explicitly set visibility:visible; the parent's
+   zero opacity still prevents them from bleeding into the active page. */
+.app > section[data-page-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+}
+/* Confine vertical decoration spill without cutting off wide artwork. */
+.app > :is(#skills,#projects,#education,#achievements) {
+  overflow-x: visible;
+  overflow-y: clip;
 }
