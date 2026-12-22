@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import ParticleBackground from "./ParticleBackground";
+import { motion, AnimatePresence, LayoutGroup, MotionConfig, useReducedMotion } from "motion/react";
 import me from "./assets/home-portrait.webp";
 
 import {
@@ -418,9 +419,11 @@ function ScrollRunner() {
     if (!track || !runner || sections.some(s => !s)) return;
     const root = document.documentElement;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const compact = window.matchMedia('(max-width: 900px), (pointer: coarse)');
+    const useNativeScroll = () => reduced.matches || compact.matches;
     const titles = sections.map(s => s.querySelector('.cinematic-title'));
     const bodies = sections.map(s => s.querySelector('.scene-content'));
-    const lengths = [0, 5550, 3500, 3020, 5050, 0];
+    const lengths = [0, 5550, 3500, 3420, 5050, 0];
     const effects = ['', 'crash', 'hammer', 'knowledge', 'victory'];
     let raf = 0, settleTimer = 0, active = 0, phase = null, current = null;
     let queued = null, gesture = null, lastWheel = -Infinity, disposed = false;
@@ -782,13 +785,13 @@ function ScrollRunner() {
           const target=stairPosition(g,stairs,0,-1);
           travel(v,phase.from||g.park,target,clamp(elapsed/650));
           v.scale=mix(1,stairs.scale,part(elapsed,0,650));
-        } else if(elapsed<2180) {
-          const u=clamp((elapsed-650)/1050);
+        } else if(elapsed<2580) {
+          const u=clamp((elapsed-650)/1450);
           stairClimb(v,g,stairs,u);
           if(u>=1 && sections[3].dataset.sceneStage==='playing') setStage(3,'revealing');
         } else {
           // Allow the 450ms card reveal to finish before jumping onto its border.
-          educationJump(v,g,stairs,clamp((elapsed-2180)/760));
+          educationJump(v,g,stairs,clamp((elapsed-2580)/760));
         }
       } else if (i === 4) {
         // Page 5: a gold medal lands on the hero, followed by a simple celebration.
@@ -857,7 +860,7 @@ function ScrollRunner() {
     };
     const finish = () => {
       phase = null; lock(false); resetFx();
-      if (active === 0 || active === 5 || reduced.matches) hide();
+      if (active === 0 || active === 5 || useNativeScroll()) hide();
       else { const g=geometry(), v=base(g); if(active===2){v.prop='hammer';v.hammer=hammerRest;} if(active===3) stairRest(v,g); if(active===4) seatedRest(v,g); draw(v,g); }
       if (queued !== null) { const n = queued; queued = null; go(n); }
     };
@@ -865,7 +868,7 @@ function ScrollRunner() {
       next = clamp(next, 0, 5);
       if (phase || next === active) return;
       clearTimeout(settleTimer);
-      if (reduced.matches) { active = next; scroll(topOf(next)); setStage(next, 'ready'); hide(); return; }
+      if (useNativeScroll()) { active = next; scroll(topOf(next)); setStage(next, 'ready'); hide(); return; }
       if(active===3 && stairGeometry(geometry())) {
         phase={kind:'leave-staircase',next,start:performance.now(),pin:window.scrollY};
         lock(true);schedule();
@@ -876,17 +879,17 @@ function ScrollRunner() {
     };
     function frame(now) {
       raf = 0;
-      if (disposed || reduced.matches) return;
+      if (disposed || useNativeScroll()) return;
       const g = geometry();
       if (!phase) { if (active > 0 && active < 5) {const v=base(g);if(active===2){v.prop='hammer';v.hammer=hammerRest;}if(active===3)stairRest(v,g);if(active===4)seatedRest(v,g);draw(v,g);} else hide(); return; }
       const elapsed = now - phase.start;
       if (phase.kind === 'leave-staircase') {
         const stairs=stairGeometry(g),next=phase.next;
-        if(!stairs||elapsed>=1950){startScroll(next,now);return;}
+        if(!stairs||elapsed>=2250){startScroll(next,now);return;}
         const v=base(g);
         if(elapsed<700)educationJump(v,g,stairs,clamp(elapsed/700),true);
-        else if(elapsed<1500)stairClimb(v,g,stairs,1-clamp((elapsed-700)/800),true);
-        else {travel(v,stairPosition(g,stairs,0,1),g.park,clamp((elapsed-1500)/450));v.scale=mix(stairs.scale,1,part(elapsed,1500,1950));}
+        else if(elapsed<1800)stairClimb(v,g,stairs,1-clamp((elapsed-700)/1100),true);
+        else {travel(v,stairPosition(g,stairs,0,1),g.park,clamp((elapsed-1800)/450));v.scale=mix(stairs.scale,1,part(elapsed,1800,2250));}
         draw(v,g);
       } else if (phase.kind === 'leave-workstation') {
         const chair=chairGeometry(g), next=phase.next;
@@ -926,7 +929,7 @@ function ScrollRunner() {
     };
     const modal = () => !!document.querySelector('.project-modal');
     const wheel = e => {
-      if (reduced.matches || modal() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (useNativeScroll() || modal() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.target.closest?.('.dt-output-body')) return;
       if (phase) { e.preventDefault(); return; }
       const n = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       if (Math.abs(n) < 2) return;
@@ -935,7 +938,7 @@ function ScrollRunner() {
     };
     const touchStart = e => { if (e.touches.length === 1) gesture = {x: e.touches[0].clientX, y: e.touches[0].clientY, edge: false, dir: 0}; };
     const touchMove = e => {
-      if (reduced.matches || modal() || e.touches.length !== 1 || !gesture) return;
+      if (useNativeScroll() || modal() || e.touches.length !== 1 || !gesture) return;
       if (phase) { if(e.cancelable) e.preventDefault(); return; }
       const d = gesture.y - e.touches[0].clientY, x = gesture.x - e.touches[0].clientX;
       if (Math.abs(d) < 9 || Math.abs(d) < Math.abs(x)) return;
@@ -944,23 +947,23 @@ function ScrollRunner() {
         gesture.edge = true; gesture.dir = dir; if (e.cancelable) e.preventDefault();
       }
     };
-    const touchEnd = e => { if (gesture?.edge && !phase && !reduced.matches && !modal() && Math.abs(gesture.y - (e.changedTouches[0]?.clientY ?? gesture.y)) > 28) go(active + gesture.dir); gesture = null; };
+    const touchEnd = e => { if (gesture?.edge && !phase && !useNativeScroll() && !modal() && Math.abs(gesture.y - (e.changedTouches[0]?.clientY ?? gesture.y)) > 28) go(active + gesture.dir); gesture = null; };
     const keys = e => {
-      if (reduced.matches || modal() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,button,a,[contenteditable]')) return;
+      if (useNativeScroll() || modal() || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select,button,a,[contenteditable]')) return;
       const dirs = {ArrowDown:1, PageDown:1, ArrowUp:-1, PageUp:-1, ' ':e.shiftKey?-1:1};
       if (e.key === 'Escape' && phase?.kind === 'scene') { setStage(active, 'ready'); finish(); return; }
       if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); if(!phase) go(e.key === 'Home' ? 0 : 5); return; }
       if (dirs[e.key] && (phase || move(dirs[e.key], e.key.startsWith('Arrow') ? 40 : innerHeight * .8))) e.preventDefault();
     };
     const click = e => {
-      if (reduced.matches || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (useNativeScroll() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       const link = e.target.closest?.('a[href^="#"]');
       const next = link ? ids.indexOf(link.getAttribute('href').slice(1)) : -1;
       if (next < 0) return;
       e.preventDefault(); if (phase) queued = next; else go(next);
     };
     const onScroll = () => {
-      if (reduced.matches) return;
+      if (useNativeScroll()) return;
       if (phase) {
         if (phase.kind !== 'scroll' && Math.abs(window.scrollY - phase.pin) > 2) scroll(phase.pin);
         return;
@@ -975,11 +978,11 @@ function ScrollRunner() {
     };
     const configure = () => {
       phase = null; queued = null; lock(false); clearTimeout(settleTimer); cancelAnimationFrame(raf); raf = 0;
-      root.classList.toggle('journey-scroll-controlled', !reduced.matches);
-      root.classList.toggle('portfolio-cinematic', !reduced.matches);
+      root.classList.toggle('journey-scroll-controlled', !useNativeScroll());
+      root.classList.toggle('portfolio-cinematic', !useNativeScroll());
       active = pageAt();
       for (let i=1; i<=4; i++) { setStage(i, 'ready'); clearEffect(i); }
-      if (reduced.matches) { hide(); return; }
+      if (useNativeScroll()) { hide(); return; }
       if (active > 0 && active < 5) { setStage(active, 'pending'); startScroll(active, performance.now()); }
       else hide();
     };
@@ -992,6 +995,7 @@ function ScrollRunner() {
     window.addEventListener('keydown', keys); document.addEventListener('click', click);
     window.addEventListener('scroll', onScroll, {passive:true}); window.addEventListener('resize', onResize);
     reduced.addEventListener('change', configure);
+    compact.addEventListener('change', configure);
     return () => {
       disposed = true; clearTimeout(settleTimer); cancelAnimationFrame(raf); lock(false);
       root.classList.remove('journey-scroll-controlled', 'portfolio-cinematic');
@@ -999,7 +1003,7 @@ function ScrollRunner() {
       window.removeEventListener('wheel', wheel); window.removeEventListener('touchstart', touchStart);
       window.removeEventListener('touchmove', touchMove); window.removeEventListener('touchend', touchEnd); window.removeEventListener('touchcancel', touchEnd);
       window.removeEventListener('keydown', keys); document.removeEventListener('click', click);
-      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); reduced.removeEventListener('change', configure);
+      window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); reduced.removeEventListener('change', configure); compact.removeEventListener('change', configure);
     };
   }, []);
   return (
@@ -1174,8 +1178,11 @@ const skillCategoryIcons = [
   <FaDatabase />, <FaRobot />, <FaGraduationCap />,
 ];
 
+const skillSpring = { type: "spring", stiffness: 520, damping: 42, mass: 0.75 };
+
 function SkillsExplorer() {
   const [active, setActive] = useState(null);
+  const reduce = useReducedMotion();
   const total = skills.reduce((sum, skill) => sum + skill.items.length, 0);
 
   return (
@@ -1183,67 +1190,89 @@ function SkillsExplorer() {
       <Reveal className="skills-toolbar" delay={70}>
         <span className="skills-summary">{skills.length} categories <i /> {total} skills</span>
       </Reveal>
-      <div className="skills-grid">
-        {skills.map((skill, i) => (
-          <SkillCard
-            key={skill.title}
-            skill={skill}
-            index={i}
-            open={active === i}
-            onToggle={() => setActive(current => current === i ? null : i)}
-          />
-        ))}
-      </div>
+      <MotionConfig reducedMotion="user">
+        <LayoutGroup id="skills-explorer">
+          <div className="skills-grid">
+            {skills.map((skill, i) => (
+              <Reveal key={skill.title} className="skill-shell" delay={i * 75}>
+                <SkillCard skill={skill} index={i} open={active === i}
+                  reduce={reduce}
+                  onToggle={() => setActive(current => current === i ? null : i)} />
+              </Reveal>
+            ))}
+          </div>
+        </LayoutGroup>
+      </MotionConfig>
     </>
   );
 }
 
-function SkillCard({ skill, index, open, onToggle }) {
+function SkillCard({ skill, index, open, onToggle, reduce }) {
   const panelId = `skill-panel-${index}`;
   const triggerId = `skill-trigger-${index}`;
+  const layoutTransition = reduce ? { duration: 0 } : skillSpring;
   return (
-    <Reveal
-      delay={index * 75}
+    <motion.div
+      layout={!reduce}
+      initial={false}
+      transition={{ layout: layoutTransition }}
+      style={{ borderRadius: 18 }}
       className={`glass-card skill-card ${skill.ai ? "ai-card" : ""} ${open ? "open" : ""}`}
     >
-      <button
-        id={triggerId}
-        type="button"
-        className="skill-head"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={onToggle}
-      >
+      <motion.button layout={reduce ? false : "position"}
+        transition={{ layout: layoutTransition }}
+        whileTap={reduce ? undefined : { scale: 0.985 }}
+        id={triggerId} type="button" className="skill-head"
+        aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onToggle}>
+        {open && <motion.span className="skill-active-glow"
+          layoutId={reduce ? undefined : "active-skill-glow"}
+          transition={layoutTransition} aria-hidden="true" />}
         <span className="skill-category-icon" aria-hidden="true">{skillCategoryIcons[index]}</span>
         <span className="skill-heading">
           <span className="skill-index">{String(index + 1).padStart(2, "0")} / CATEGORY</span>
           <span className="skill-title">{skill.title}</span>
           <span className="skill-count">{skill.items.length} technologies</span>
         </span>
-        <span className="skill-plus" aria-hidden="true" />
-      </button>
-      <div id={panelId} role="region" aria-labelledby={triggerId} aria-hidden={!open} className="skill-body">
-        <div className="skill-body-inner">
-          <div className="skill-details">
+        <span className="skill-plus" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+            <path d="M5 12h14" />
+            <motion.path d="M12 5v14" initial={false}
+              animate={{ opacity: open ? 0 : 1, scaleY: open ? 0 : 1 }}
+              style={{ transformOrigin: "center" }} transition={reduce ? { duration: 0 } : { duration: .16 }} />
+          </svg>
+        </span>
+      </motion.button>
+      <AnimatePresence initial={false} mode="popLayout">
+        {open && (
+          <motion.div key="detail" id={panelId} role="region" aria-labelledby={triggerId}
+            className="skill-modern-body" layout={reduce ? false : "position"}
+            initial={reduce ? false : { opacity: 0, y: -5 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -5, transition: { duration: .12 } }}
+            transition={{ duration: reduce ? 0 : .20, layout: layoutTransition }}>
             <span className="skill-details-label">TECH STACK <i /></span>
             <ul className="skill-tiles">
               {skill.items.map((item, j) => (
-                <li key={item.name} className="skill-tile" style={{ "--i": j }}>
+                <motion.li key={item.name} className="skill-tile"
+                  initial={reduce ? false : { opacity: 0, y: 9, scale: .96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={reduce ? { duration: 0 } : { ...skillSpring, delay: .025 + j * .018 }}
+                  whileHover={reduce ? undefined : { y: -2 }}>
                   <span className="skill-icon" aria-hidden="true">{item.icon}</span>
                   <span>{item.name}</span>
-                </li>
+                </motion.li>
               ))}
             </ul>
-          </div>
-        </div>
-      </div>
-    </Reveal>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }
 
 const pages = [
-  ["home", "Home"], ["skills", "Skills"], ["projects", "Projects"],
-  ["education", "Education"], ["achievements", "Achievements"], ["contact", "Contact"],
+  ["home", "Origin"], ["skills", "Stack"], ["projects", "Builds"],
+  ["education", "Journey"], ["achievements", "Milestones"], ["contact", "Runtime"],
 ];
 
 function useActivePage() {
@@ -1306,28 +1335,28 @@ const CONTACT_SEATED_HERO = "data:image/webp;base64,UklGRpqUAQBXRUJQVlA4WAoAAAAQ
 // Page 5: compact hackathon workstation with a chair targeted by the hero sequence.
 function EducationStaircase() {
   // Open-riser staircase with an outer handrail, distinct from the previous central-column spiral.
-  const n=11, cx=124, rx=58, ry=18, rise=15.5, start=-2.18;
-  const angle=i=>start+i*1.7*Math.PI/n;
+  const n=16, cx=124, rx=58, ry=18, rise=15.5, start=-2.18;
+  const angle=i=>start+i*2.5*Math.PI/n;
   const pt=(a,r,y)=>[cx+rx*r*Math.cos(a),y+ry*r*Math.sin(a)];
   const steps=Array.from({length:n+1},(_,i)=>{
-    const a=angle(i), y=238-i*rise, inner=.24, outer=1, thick=4.8;
+    const a=angle(i), y=315.5-i*rise, inner=.24, outer=1, thick=4.8;
     const corners=[pt(a-.23,inner,y),pt(a-.23,outer,y),pt(a+.23,outer,y),pt(a+.23,inner,y)];
     const foot=pt(a,.66,y-1.2), railOuter=pt(a,1.03,y-26), railInner=pt(a,.2,y-10);
     return {corners,foot,railOuter,railInner,a,y,thick};
   });
   const path=pts=>pts.map((p,i)=>`${i?'L':'M'}${p[0]} ${p[1]}`).join(' ');
   return <div className="education-staircase" aria-hidden="true">
-    <svg viewBox="0 0 250 266" fill="none" focusable="false">
+    <svg viewBox="0 0 250 344" fill="none" focusable="false">
       <defs>
         <linearGradient id="stair43-step" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#74727a"/><stop offset=".45" stopColor="#383842"/><stop offset="1" stopColor="#16171c"/></linearGradient>
         <linearGradient id="stair43-riser" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#2f3138"/><stop offset="1" stopColor="#0f1014"/></linearGradient>
         <linearGradient id="stair43-rail" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#9b98a1"/><stop offset=".55" stopColor="#52515a"/><stop offset="1" stopColor="#1a1c21"/></linearGradient>
         <radialGradient id="stair43-glow"><stop stopColor="#c12d40" stopOpacity=".22"/><stop offset="1" stopColor="#c12d40" stopOpacity="0"/></radialGradient>
       </defs>
-      <ellipse cx="130" cy="248" rx="108" ry="15" fill="url(#stair43-glow)"/>
-      <ellipse cx="130" cy="246" rx="84" ry="7" fill="#090a0d" opacity=".72"/>
-      <path d="M120 36h10v194h-10z" fill="url(#stair43-rail)" stroke="#7d7a84" strokeWidth=".8" rx="5"/>
-      <ellipse cx="125" cy="239" rx="25" ry="6.5" fill="#23242a" stroke="#55545d" strokeWidth=".8"/>
+      <ellipse cx="130" cy="325.5" rx="108" ry="15" fill="url(#stair43-glow)"/>
+      <ellipse cx="130" cy="323.5" rx="84" ry="7" fill="#090a0d" opacity=".72"/>
+      <path d="M120 36h10v271.5h-10z" fill="url(#stair43-rail)" stroke="#7d7a84" strokeWidth=".8" rx="5"/>
+      <ellipse cx="125" cy="316.5" rx="25" ry="6.5" fill="#23242a" stroke="#55545d" strokeWidth=".8"/>
       {steps.map(({corners,foot,railOuter,railInner,thick},i)=><g key={i}>
         <path d={path([corners[1],corners[2],[corners[2][0],corners[2][1]+thick],[corners[1][0],corners[1][1]+thick]])+'Z'} fill="url(#stair43-riser)" stroke="#393942" strokeWidth=".6"/>
         <path d={path(corners)+'Z'} fill="url(#stair43-step)" stroke="#6a6871" strokeWidth=".72"/>
@@ -1841,6 +1870,137 @@ function MonoPortraitParticles({ src, active }) {
   return <div className="portrait home-mono-portrait"><div className="portrait-box"><canvas ref={canvasRef} role="img" aria-label="Black-and-white particle portrait of Preetham B." /></div></div>;
 }
 
+/* Page 6 — interactive source-code finale. */
+const FINALE_CODE = [
+  "// Stay curious",
+  "",
+  "while (true) {",
+  "    learn();",
+  "    experiment();",
+  "    fail();",
+  "    improve();",
+  "    build();",
+  "}",
+].join("\n");
+
+const FINALE_OUTPUT = [
+  "> Initializing developer.exe...",
+  "> Curiosity       [ACTIVE]",
+  "> Creativity      [ENABLED]",
+  "> Learning        [CONTINUOUS]",
+  "> Building        [IN PROGRESS]",
+  "> Process running indefinitely.",
+];
+
+function highlightFinaleCode(line) {
+  if (line.startsWith("//")) return <span className="dt-comment">{line}</span>;
+  return line.split(/(\bwhile\b|\btrue\b|\b\w+(?=\())/g).map((part, index) => (
+    <span key={index} className={part === "while" ? "dt-keyword" :
+      part === "true" ? "dt-boolean" : /^\w+$/.test(part) ? "dt-function" : undefined}>
+      {part}
+    </span>
+  ));
+}
+
+function DeveloperTerminal({ active }) {
+  const reduceMotion = useReducedMotion();
+  const [typedCount, setTypedCount] = useState(0);
+  const [outputCount, setOutputCount] = useState(0);
+  const [running, setRunning] = useState(false);
+  const outputRef = useRef(null);
+  const complete = typedCount >= FINALE_CODE.length;
+  const visibleLines = FINALE_CODE.slice(0, reduceMotion ? FINALE_CODE.length : typedCount).split("\n");
+
+  useEffect(() => {
+    if (!active || complete) return;
+    if (reduceMotion) {
+      setTypedCount(FINALE_CODE.length);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setTypedCount(count => Math.min(count + 1, FINALE_CODE.length));
+    }, 30);
+    return () => window.clearInterval(timer);
+  }, [active, complete, reduceMotion]);
+
+  useEffect(() => {
+    if (!running || !active) return;
+    const timer = window.setTimeout(() => {
+      const next = outputCount + 1;
+      setOutputCount(next);
+      if (next >= FINALE_OUTPUT.length) setRunning(false);
+    }, 420);
+    return () => window.clearTimeout(timer);
+  }, [running, outputCount, active]);
+
+  useEffect(() => {
+    if (outputRef.current) outputRef.current.scrollTop = outputRef.current.scrollHeight;
+  }, [outputCount]);
+
+  function runCode() {
+    setTypedCount(FINALE_CODE.length);
+    // This is a simulated terminal, not an actual infinite JavaScript loop.
+    setOutputCount(reduceMotion ? FINALE_OUTPUT.length : 0);
+    setRunning(!reduceMotion);
+  }
+
+  return (
+    <div className="dt-shell">
+      <div className="dt-content">
+        <div className={`dt-window ${running ? "dt-running" : ""}`}>
+          <div className="dt-toolbar">
+            <div className="dt-dots" aria-hidden="true"><i /><i /><i /></div>
+            <span className="dt-filename">life.js</span>
+            <span className="dt-language">JS</span>
+          </div>
+
+          <div className="dt-editor">
+            <div className="dt-code" aria-label="Stay curious source code">
+              {FINALE_CODE.split("\n").map((_, index) => (
+                <div className="dt-line" key={index}>
+                  <span className="dt-line-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                  <code>
+                    {highlightFinaleCode(visibleLines[index] || "")}
+                    {!complete && !reduceMotion && index === visibleLines.length - 1 && <span className="dt-cursor" aria-hidden="true" />}
+                  </code>
+                </div>
+              ))}
+            </div>
+            <div className="dt-actions">
+              <button type="button" className="dt-run" onClick={runCode} disabled={running}>
+                {running ? "Executing..." : "▶ Run code"}
+              </button>
+            </div>
+          </div>
+
+          <div className="dt-output">
+            <div className="dt-output-header">
+              <span>TERMINAL / OUTPUT</span>
+              <span>{running ? "RUNNING" : outputCount ? "COMPLETE" : "READY"}</span>
+            </div>
+            <div className="dt-output-body" ref={outputRef} role="log" aria-live="polite">
+              {outputCount === 0 ? (
+                <p className="dt-placeholder">{running ? "Executing..." : "Ready to execute."} <span className="dt-cursor" aria-hidden="true" /></p>
+              ) : (
+                FINALE_OUTPUT.slice(0, outputCount).map((line, index) => (
+                  <p key={index} className={index === FINALE_OUTPUT.length - 1 ? "dt-output-final" : undefined}>{line}</p>
+                ))
+              )}
+            </div>
+          </div>
+          <div className="dt-statusbar"><span>● JavaScript</span><span>UTF-8 · LF · life.js</span></div>
+        </div>
+        <div className="dt-ending">
+          <h3>Think different<span>.</span></h3>
+        </div>
+
+      </div>
+
+
+    </div>
+  );
+}
+
 function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -1897,7 +2057,7 @@ function App() {
         <div className="hero-left">
           <div className="hero-buttons">
             <a href="#projects" className="primary-btn">View Projects</a>
-            <a href="#contact" className="secondary-btn">Hire Me</a>
+            <a href="mailto:bpreetham58@gmail.com" className="secondary-btn">Hire Me</a>
           </div>
         </div>
 
@@ -2005,34 +2165,11 @@ function App() {
         </div>
       </section>
 
-      {/* CONTACT */}
-      <section id="contact" className="contact" data-slide="left">
+      {/* FINALE */}
+      <section id="contact" className="developer-terminal" aria-label="Developer terminal finale">
         <ContactFinale />
-        <Reveal as="h2" className="section-title">Let's Connect</Reveal>
-
-        <Reveal className="contact-buttons" delay={150}>
-          <a className="contact-neon-link" href="mailto:bpreetham58@gmail.com">
-            <svg className="contact-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <path d="m3.7 6.5 8.3 6.4 8.3-6.4" />
-            </svg>
-            <span>Email</span>
-            <svg className="contact-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-          </a>
-          <a
-            className="contact-neon-link"
-            href="https://www.linkedin.com/in/preetham-b-9b8671263/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <svg className="contact-link-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="5.2" cy="5.2" r="1.9" />
-              <path d="M3.5 9h3.4v11H3.5zM9.4 9h3.3v1.5c.7-1.1 1.8-1.8 3.5-1.8 3.1 0 4.3 1.8 4.3 4.9V20H17v-6c0-1.6-.4-2.5-1.9-2.5s-2.3 1-2.3 2.5v6H9.4z" />
-            </svg>
-            <span>LinkedIn</span>
-            <svg className="contact-link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
-          </a>
-        </Reveal>
+        <DeveloperTerminal active={activePage === "contact"} />
+        <a href="#home" className="dt-back-top">Back to top <span aria-hidden="true">↑</span></a>
       </section>
 
       {/* MODAL */}

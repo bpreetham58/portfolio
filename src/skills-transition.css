@@ -1,0 +1,42 @@
+/* Modern skills motion — import after index.css. Replaces the old patch. */
+#skills .skills-grid { align-items: start; }
+#skills .skill-shell { min-width: 0; }
+#skills .skill-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(140deg, #1b1b1c 0%, #111 68%);
+  border: 1px solid #303030;
+  transition: border-color .18s, background-color .18s, box-shadow .22s;
+}
+#skills .skill-card::after { display: none; }
+#skills .skill-card:hover { border-color: #555; }
+#skills .skill-card.open { border-color: #8f262d; box-shadow: 0 12px 36px #0005, 0 0 24px #d7192110; z-index: 2; }
+#skills .skill-card.ai-card:not(.open) { border-color: #d7192145; }
+#skills .skill-head { position: relative; isolation: isolate; border-radius: 0; }
+#skills .skill-head > :not(.skill-active-glow) { position: relative; z-index: 1; }
+#skills .skill-active-glow {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 12% 30%, #d719212c, transparent 72%), linear-gradient(100deg,#d719210b,transparent);
+  border-bottom: 1px solid #d7192136;
+}
+#skills .skill-category-icon { transition: background .2s, border-color .2s, color .2s, transform .22s cubic-bezier(.2,.75,.2,1); }
+#skills .skill-card:hover .skill-category-icon { transform: translateY(-1px) scale(1.04); }
+#skills .skill-card.open .skill-category-icon { transform: none; background: #d7192121; color: #ff6a70; border-color: #d719215e; }
+#skills .skill-plus { display: grid; place-items: center; transform: none; transition: background .18s, border-color .18s, color .18s; }
+#skills .skill-plus::before, #skills .skill-plus::after { display: none; }
+#skills .skill-plus svg { width: 15px; height: 15px; }
+#skills .skill-card.open .skill-plus { transform: none; color: #fff; background: #d71921; border-color: #d71921; }
+#skills .skill-modern-body { position: relative; padding: 0 15px 15px; }
+#skills .skill-modern-body .skill-details-label { margin: 14px 0 11px; }
+#skills .skill-details-label i { box-shadow: 0 0 8px #d71921; }
+#skills .skill-tiles { gap: 7px; }
+#skills .skill-tile, #skills .skill-card.open .skill-tile {
+  opacity: 1; animation: none; transition: background .16s, border-color .16s;
+  min-height: 48px; border-radius: 11px; border-color: #ffffff0e;
+  background: linear-gradient(140deg,#ffffff0a,#ffffff03);
+}
+#skills .skill-tile:hover { border-color: #d7192166; background: #d7192114; }
+#skills .skill-tile .skill-icon { color: #e2e2e2; }
+#skills .skill-card.ai-card .skill-tile .skill-icon { color: #ff666e; }
+@media(prefers-reduced-motion: reduce) {
+  #skills .skill-card, #skills .skill-category-icon, #skills .skill-plus, #skills .skill-tile { transition: none !important; }
+}
